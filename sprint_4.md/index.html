@@ -21,7 +21,7 @@ button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
 .hide{display:none!important}
 header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:20px;padding:0 24px;height:60px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;color:var(--dark)}
-.logo .i{font-size:24px;color:var(--pri)}
+.logo img{height:36px;width:auto}.err{color:#c0392b;font-size:12px;font-weight:600;min-height:16px;margin:8px 0}.hi img.lf{width:54px;height:54px;border-radius:10px;object-fit:cover;flex:none}
 nav.top{display:flex;gap:6px;margin:0 auto}
 nav.top button{padding:20px 12px 18px;font-size:13px;font-weight:600;color:var(--mut);border-bottom:2px solid transparent}
 nav.top button.on{color:var(--pri);border-color:var(--pri)}
@@ -52,7 +52,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cur
 .tabs button{padding:10px;font-weight:600;font-size:14px;color:var(--mut);border-bottom:2px solid transparent}
 .tabs button.on{color:var(--pri);border-color:var(--pri)}
 label{display:block;font-size:12px;font-weight:600;margin:12px 0 5px}
-input[type=text],input[type=password],input[type=tel]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:inherit;font-size:14px}
+input[type=text],input[type=password],input[type=tel],input[type=email]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:inherit;font-size:14px}
 .row{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin:12px 0}
 .row a{color:var(--pri);font-weight:600}
 .fbox .btn{width:100%}
@@ -116,11 +116,11 @@ aside .me{display:flex;align-items:center;gap:8px;margin-top:40px;padding-top:14
 </head>
 <body>
 <header>
- <div class="logo"><i data-i="leaf"></i>Tani Scan</div>
+ <div class="logo"><img src="assets/icon.png" alt="" height="36">Tani Scan</div>
  <nav class="top" aria-label="Menu utama">
   <button class="on" onclick="go('dashboard')">Beranda</button><button onclick="go('scan')">Fitur</button><button onclick="toast('Tani Scan membantu petani mendeteksi penyakit daun dengan AI')">Tentang Kami</button><button onclick="toast('Bantuan: hubungi penyuluh pertanian di menu Hasil')">Bantuan</button>
  </nav>
- <div class="tools hide" id="tools"><i data-i="search"></i><span class="dot"><i data-i="bell"></i></span><span class="av">PT</span></div>
+ <div class="tools hide" id="tools"><i data-i="search"></i><span class="dot"><i data-i="bell"></i></span><span class="av">PT</span><button class="btn out" style="padding:7px 12px;font-size:12px" onclick="logout()">Keluar</button></div>
 </header>
 <main>
 <!-- AUTH -->
@@ -129,25 +129,25 @@ aside .me{display:flex;align-items:center;gap:8px;margin-top:40px;padding-top:14
   <div class="cap"><div class="ficons"><span><i data-i="leaf"></i></span><span><i data-i="scan"></i></span><span><i data-i="sun"></i></span><span><i data-i="camera"></i></span></div>
   <h1>Solusi Cerdas Deteksi Penyakit Tanaman Anda</h1><p>Pindai daun, dapatkan diagnosis AI, dan lihat tanaman pulih dari sakit menjadi sehat.</p></div></div>
  <div class="formside"><div class="fbox">
-  <h2 id="at">Masuk &amp; Daftar</h2>
+  <img src="assets/logo.png" alt="Tani Scan" style="display:block;margin:0 auto 6px;height:96px"><h2 id="at">Masuk &amp; Daftar</h2>
   <div class="tabs"><button class="on" id="t1" onclick="tab(1)">Masuk</button><button id="t2" onclick="tab(2)">Daftar</button></div>
-  <form id="f1" onsubmit="return login(event)">
+  <p class="err" id="msg" role="alert"></p><form id="f1" onsubmit="return login(event)">
    <label for="e">Email atau Nomor Telepon</label><input id="e" type="text" required placeholder="contoh@petani.id">
    <label for="pw">Kata Sandi</label><input id="pw" type="password" required placeholder="Masukkan kata sandi">
    <div class="row"><label style="margin:0;font-weight:500"><input type="checkbox"> Ingat Saya</label><a href="#" onclick="return false">Lupa kata sandi?</a></div>
    <button class="btn">Masuk ke Akun</button>
    <p class="or">Belum punya akun? <a href="#" style="color:var(--pri);font-weight:700" onclick="tab(2);return false">Daftar Sekarang</a></p>
   </form>
-  <form id="f2" class="hide" onsubmit="return login(event)">
-   <label>Nama Lengkap</label><input type="text" required placeholder="Nama Lengkap">
-   <label>Nomor Telepon/WhatsApp</label><input type="tel" required placeholder="0812xxxxxxxx">
-   <label>Alamat/Lokasi Kebun</label><input type="text" required placeholder="Alamat/Lokasi Kebun">
-   <label>Kata Sandi</label><input type="password" required placeholder="Kata Sandi">
-   <label>Konfirmasi Kata Sandi</label><input type="password" required placeholder="Konfirmasi Kata Sandi">
+  <form id="f2" class="hide" onsubmit="return reg(event)">
+   <label>Nama Lengkap</label><input id="rn" type="text" required placeholder="Nama Lengkap">
+   <label>Email</label><input id="rem" type="email" required placeholder="nama@gmail.com">
+   <label>Nomor Telepon/WhatsApp</label><input id="rph" type="tel" required placeholder="0812xxxxxxxx">
+   <label>Alamat/Lokasi Kebun</label><input id="rad" type="text" required placeholder="Alamat/Lokasi Kebun">
+   <label>Kata Sandi</label><input id="rpw" type="password" required minlength="6" placeholder="Minimal 6 karakter">
+   <label>Konfirmasi Kata Sandi</label><input id="rpw2" type="password" required placeholder="Ulangi kata sandi">
    <div style="height:14px"></div><button class="btn">Buat Akun</button>
   </form>
-  <p class="or">atau</p>
-  <button class="btn out" onclick="go('dashboard')"><svg class="i" viewBox="0 0 24 24" style="stroke:none"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>Masuk cepat dengan akun Google</button>
+  
  </div></div>
 </section>
 
@@ -158,12 +158,12 @@ aside .me{display:flex;align-items:center;gap:8px;margin-top:40px;padding-top:14
   <button data-p="result" onclick="go('result')"><i data-i="activity"></i>Aktivitas</button>
   <button data-p="scan" onclick="go('scan')"><i data-i="grid"></i>Fitur</button>
   <button onclick="go('dashboard')"><i data-i="leaf"></i>Tanaman</button>
-  <div class="me"><span class="av">PT</span>Pak Tani</div>
+  <div class="me"><span class="av">PT</span><span id="mn">Pak Tani</span></div>
  </aside>
  <div>
  <!-- DASHBOARD -->
  <section id="p-dashboard">
-  <div class="page-h"><div><h1>Halo, Pak Tani!</h1><p>Pantau kesehatan tanaman Anda hari ini.</p></div>
+  <div class="page-h"><div><h1 id="hn">Halo, Pak Tani!</h1><p>Pantau kesehatan tanaman Anda hari ini.</p></div>
    <button class="btn big" onclick="go('scan')"><i data-i="camera"></i>Mulai Scan</button></div>
   <div class="chips"><span class="chip"><i data-i="activity"></i>Jejak Scan</span><span class="chip"><i data-i="sun"></i>Saran Tani</span><span class="chip"><i data-i="scan"></i>Mulai Scan</span></div>
   <div class="card stage"><div class="slot" id="slot-dash"></div>
@@ -176,10 +176,7 @@ aside .me{display:flex;align-items:center;gap:8px;margin-top:40px;padding-top:14
    <div class="card wx"><h3>Perkiraan Cuaca Lokal</h3><div class="big"><i data-i="sun"></i><div>29°C<small>Banda Aceh, cerah berawan</small></div></div>
     <ul style="margin-top:10px"><li><span>Senin</span><b>28° / 24° Hujan ringan</b></li><li><span>Selasa</span><b>30° / 25° Cerah</b></li><li><span>Rabu</span><b>29° / 24° Berawan</b></li></ul></div>
   </div>
-  <div class="card hist"><h3>Riwayat Pemindaian Terakhir</h3><div class="hgrid">
-   <button class="hi" onclick="go('result')"><svg class="lf" viewBox="0 0 100 100"><use href="#leaf"/></svg><div style="flex:1"><b>Tanaman Tomat</b><span class="bad">Bercak daun, 89%</span></div><i data-i="right"></i></button>
-   <button class="hi" onclick="go('result')"><svg class="lf" viewBox="0 0 100 100"><use href="#leafok"/></svg><div style="flex:1"><b>Daun Cabai Rawit</b><span class="ok">Tanaman sehat</span></div><i data-i="right"></i></button>
-  </div></div>
+  <div class="card hist"><h3>Riwayat Pemindaian Terakhir</h3><div class="hgrid" id="hl"></div></div>
  </section>
  <!-- SCAN -->
  <section id="p-scan" class="hide">
@@ -197,18 +194,19 @@ aside .me{display:flex;align-items:center;gap:8px;margin-top:40px;padding-top:14
   <div class="page-h"><div style="display:flex;gap:10px;align-items:center"><button class="btn out" style="padding:9px" onclick="go('scan')" aria-label="Kembali"><i data-i="left"></i></button><h1>Halaman Hasil Deteksi &amp; Solusi</h1></div></div>
   <div class="card res">
    <div class="im" id="rim"><svg viewBox="0 0 100 100"><use href="#leaf"/></svg></div>
-   <div><span class="tag">Penyakit jamur</span><h2>Bercak Daun / Leaf Spot</h2><p class="acc">89% <span style="color:var(--mut);font-weight:500;font-size:13px">tingkat akurasi AI</span></p>
-    <div class="blk"><h4>Penyebab</h4>Infeksi jamur (<i>Cercospora</i> / <i>Alternaria</i>) berkembang saat udara lembap, ada percikan air hujan, dan tanaman terlalu rapat.</div>
-    <div class="blk"><h4>Solusi Penanganan</h4><ol><li>Pangkas dan musnahkan daun yang terinfeksi parah.</li><li>Semprot fungisida Mankozeb atau fungisida nabati (bawang putih/nimba) pada pagi hari.</li><li>Siram pangkal akar, bukan dari atas daun.</li></ol></div>
-    <div class="acts"><button class="btn" onclick="toast('Hasil disimpan ke Riwayat Pemindaian');setTimeout(()=>go('dashboard'),900)"><i data-i="bookmark"></i>Simpan Hasil</button><button class="btn out" onclick="toast('Menghubungkan ke penyuluh pertanian...')"><i data-i="msg"></i>Tanya Ahli</button></div></div>
+   <div><span class="tag" id="rt">Penyakit jamur</span><h2 id="rh">Bercak Daun / Leaf Spot</h2><p class="acc"><b id="rac">89%</b> <span style="color:var(--mut);font-weight:500;font-size:13px">tingkat akurasi AI</span></p>
+    <div class="blk"><h4>Penyebab</h4><span id="rc">Infeksi jamur berkembang saat udara lembap dan tanaman terlalu rapat.</span></div>
+    <div class="blk"><h4>Solusi Penanganan</h4><ol id="rs"><li>Pangkas dan musnahkan daun yang terinfeksi parah.</li><li>Semprot fungisida Mankozeb atau fungisida nabati (bawang putih/nimba) pada pagi hari.</li><li>Siram pangkal akar, bukan dari atas daun.</li></ol></div>
+    <div class="acts"><button class="btn" onclick="toast('Hasil sudah tersimpan di Riwayat Pemindaian');setTimeout(()=>go('dashboard'),900)"><i data-i="bookmark"></i>Simpan Hasil</button><button class="btn out" onclick="toast('Menghubungkan ke penyuluh pertanian...')"><i data-i="msg"></i>Tanya Ahli</button></div></div>
   </div>
  </section>
  </div>
 </div>
 </main>
 <svg width="0" height="0" style="position:absolute"><defs>
-<g id="leaf"><rect width="100" height="100" fill="#e3f0dc"/><path d="M50 94C14 70 16 30 50 6c34 24 36 64 0 88z" fill="#8aa83a"/><path d="M50 94V10" stroke="#5f7d2a" stroke-width="2" fill="none"/><g fill="#7a4a24" stroke="#d9b441" stroke-width="2"><circle cx="38" cy="38" r="5"/><circle cx="60" cy="50" r="6"/><circle cx="42" cy="66" r="4"/><circle cx="58" cy="28" r="3.5"/></g></g>
-<g id="leafok"><rect width="100" height="100" fill="#e3f0dc"/><path d="M50 94C14 70 16 30 50 6c34 24 36 64 0 88z" fill="#2f9e57"/><path d="M50 94V10" stroke="#1d6b3a" stroke-width="2" fill="none"/></g>
+<linearGradient id="gk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9c653"/><stop offset="1" stop-color="#8a9a2c"/></linearGradient><linearGradient id="gh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fd08a"/><stop offset="1" stop-color="#1d7a45"/></linearGradient>
+<g id="leaf"><rect width="100" height="100" fill="#e6f1df"/><path d="M50 95C12 72 14 28 50 5c36 23 38 67 0 90z" fill="url(#gk)"/><path d="M50 95V12M50 38L33 27M50 54L29 43M50 70L35 62M50 38L67 27M50 54L71 43M50 70L65 62" stroke="#6f7f1e" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".8"/><g fill="#6b3d1c" stroke="#e8c84a" stroke-width="3"><circle cx="38" cy="40" r="4.5"/><circle cx="61" cy="52" r="5.5"/><circle cx="42" cy="68" r="3.5"/><circle cx="58" cy="28" r="3"/></g></g>
+<g id="leafok"><rect width="100" height="100" fill="#e6f1df"/><path d="M50 95C12 72 14 28 50 5c36 23 38 67 0 90z" fill="url(#gh)"/><path d="M50 95V12M50 38L33 27M50 54L29 43M50 70L35 62M50 38L67 27M50 54L71 43M50 70L65 62" stroke="#d6f5df" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".7"/><path d="M50 8C70 30 70 60 52 90" stroke="#fff" stroke-width="2" fill="none" opacity=".25"/></g>
 </defs></svg>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -216,12 +214,11 @@ const P={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',activity:'<p
 document.querySelectorAll('i[data-i]').forEach(e=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','i');s.innerHTML=P[e.dataset.i];if(e.getAttribute('style'))s.setAttribute('style',e.getAttribute('style'));e.replaceWith(s)});
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 function tab(n){f1.classList.toggle('hide',n!=1);f2.classList.toggle('hide',n!=2);t1.classList.toggle('on',n==1);t2.classList.toggle('on',n==2);at.textContent=n==1?'Masuk & Daftar':'Daftar Akun Baru'}
-function login(e){e.preventDefault();go('dashboard');return false}
-function go(p){const a=p=='auth';document.getElementById('p-auth').classList.toggle('hide',!a);app.classList.toggle('hide',a);tools.classList.toggle('hide',a);
+function go(p){if(p!='auth'&&!user)p='auth';const a=p=='auth';document.getElementById('p-auth').classList.toggle('hide',!a);app.classList.toggle('hide',a);tools.classList.toggle('hide',a);
 ['dashboard','scan','result'].forEach(k=>document.getElementById('p-'+k).classList.toggle('hide',k!=p));
 document.querySelectorAll('aside button[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p==p));
 document.querySelectorAll('nav.top button').forEach((b,i)=>b.classList.toggle('on',(i==0&&p=='dashboard')||(i==1&&p=='scan')));
-mount(a?slotAuth:slotDash);scrollTo({top:0})}
+mount(a?slotAuth:slotDash);if(p=='dashboard')loadHist();scrollTo({top:0})}
 const slotAuth=document.getElementById('slot-auth'),slotDash=document.getElementById('slot-dash');
 let img=null;
 function show(src){img=src;pv.innerHTML='<img alt="Foto daun" src="'+src+'">';rim.innerHTML='<img alt="Hasil scan daun" src="'+src+'">'}
@@ -229,7 +226,27 @@ fi.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
 dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');
 dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){const r=new FileReader();r.onload=x=>show(x.target.result);r.readAsDataURL(f)}};
 dz.onkeydown=e=>{if(e.key=='Enter')fi.click()};
-function analyze(b){b.disabled=true;b.textContent='Menganalisis daun dengan AI...';setTimeout(()=>{b.disabled=false;b.innerHTML='Analisis Tanaman';go('result')},1400)}
+const $=i=>document.getElementById(i);let user=null;
+async function api(u,d){try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),credentials:'same-origin'});return await r.json()}catch(e){return{ok:false,error:'Server tidak merespons. Jalankan Apache dan MySQL di XAMPP, lalu buka lewat http://localhost/tani-scan/'}}}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function err(t){$('msg').textContent=t||''}
+function login(e){e.preventDefault();doLogin();return false}
+async function doLogin(){err();const j=await api('api/auth.php',{action:'login',id:$('e').value,password:$('pw').value});if(!j.ok)return err(j.error);setUser(j.user);go('dashboard')}
+function reg(e){e.preventDefault();doReg();return false}
+async function doReg(){err();if($('rpw').value!==$('rpw2').value)return err('Konfirmasi kata sandi tidak sama.');
+ const j=await api('api/auth.php',{action:'register',name:$('rn').value,email:$('rem').value,phone:$('rph').value,address:$('rad').value,password:$('rpw').value});
+ if(!j.ok)return err(j.error);f2.reset();tab(1);$('e').value=$('rem').value||'';toast('Akun berhasil dibuat. Silakan masuk.')}
+function setUser(u){user=u;hn.textContent='Halo, '+u.name.split(' ')[0]+'!';mn.textContent=u.name;const i=u.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();document.querySelectorAll('.av').forEach(a=>a.textContent=i)}
+async function logout(){await api('api/auth.php',{action:'logout'});user=null;go('auth')}
+async function boot(){const j=await api('api/auth.php',{action:'me'});if(j.ok&&j.user){setUser(j.user);go('dashboard')}else go('auth')}
+const DIS=[{h:'Bercak Daun / Leaf Spot',t:'Penyakit jamur',bad:1,c:'Infeksi jamur (Cercospora / Alternaria) berkembang saat udara lembap, ada percikan air hujan, dan tanaman terlalu rapat.',s:['Pangkas dan musnahkan daun yang terinfeksi parah.','Semprot fungisida Mankozeb atau fungisida nabati (bawang putih/nimba) pada pagi hari.','Siram pangkal akar, bukan dari atas daun.']},
+{h:'Hawar Daun / Late Blight',t:'Penyakit jamur air',bad:1,c:'Phytophthora infestans menyebar cepat saat hujan dan suhu sejuk lembap.',s:['Cabut tanaman yang terserang berat dan jauhkan dari kebun.','Semprot fungisida berbahan aktif tembaga atau dimetomorf.','Perbaiki drainase dan perlebar jarak tanam.']},
+{h:'Tanaman Sehat',t:'Kondisi optimal',bad:0,c:'Tidak ditemukan tanda penyakit pada daun.',s:['Lanjutkan penyiraman teratur.','Pantau daun setiap minggu.','Beri pupuk organik secara berkala.']}];
+function analyze(b){b.disabled=true;b.textContent='Menganalisis daun dengan AI...';const r=Math.random(),d=DIS[r<.45?0:r<.75?1:2],ac=82+Math.floor(Math.random()*15);
+ setTimeout(async()=>{b.disabled=false;b.innerHTML='Analisis Tanaman';rt.textContent=d.t;rh.textContent=d.h;rac.textContent=ac+'%';rc.textContent=d.c;rs.innerHTML=d.s.map(x=>'<li>'+x+'</li>').join('');
+ api('api/scans.php',{action:'save',plant:'Tomat',disease:d.h,status:d.bad?'sakit':'sehat',accuracy:ac,image:img&&img.length<7e6?img:''});go('result')},1400)}
+async function loadHist(){const j=await api('api/scans.php',{action:'list'}),h=$('hl');if(!j.ok||!j.items.length){h.innerHTML='<p style="font-size:13px;color:var(--mut)">Belum ada pemindaian. Klik Mulai Scan.</p>';return}
+ h.innerHTML=j.items.map(x=>'<button class="hi" onclick="go(\'result\')">'+(x.image?'<img class="lf" src="'+esc(x.image)+'" alt="">':'<svg class="lf" viewBox="0 0 100 100"><use href="#'+(x.status=='sehat'?'leafok':'leaf')+'"/></svg>')+'<div style="flex:1"><b>'+esc(x.plant)+' ('+x.t+')</b><span class="'+(x.status=='sehat'?'ok':'bad')+'">'+esc(x.disease)+', '+x.accuracy+'%</span></div></button>').join('')}
 
 /* ===== 3D: kebun tanaman sakit -> sehat ===== */
 const T=THREE,cv=document.createElement('canvas');cv.id='c';
@@ -260,7 +277,7 @@ const spotTex=[0,1,2].map(()=>{const c=document.createElement('canvas');c.width=
 {const q=vc.getContext('2d');for(let i=0;i<500;i++){q.fillStyle='rgba(0,0,0,'+rnd(.02,.08)+')';q.fillRect(rnd(0,64),rnd(0,128),rnd(1,5),rnd(1,5))}veinTex.needsUpdate=true}
 function mergeG(gs){const P=[],Uv=[],I=[];let off=0;gs.forEach(g=>{const p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));Uv.push(u.getX(i),u.getY(i))}const ix=g.index.array;for(let i=0;i<ix.length;i++)I.push(ix[i]+off);off+=p.count});
  const m=new T.BufferGeometry();m.setAttribute('position',new T.Float32BufferAttribute(P,3));m.setAttribute('uv',new T.Float32BufferAttribute(Uv,2));m.setIndex(I);m.computeVertexNormals();return m}
-const LF=(()=>{const L=1,w=.27,g=new T.PlaneGeometry(2*w,L,6,22),p=g.attributes.position;
+const LF=(()=>{const L=1,w=.32,g=new T.PlaneGeometry(2*w,L,8,26),p=g.attributes.position;
  for(let i=0;i<p.count;i++){const v=(p.getY(i)+L/2)/L,xn=p.getX(i)/w,zz=xn*w*Math.pow(Math.sin(Math.PI*Math.pow(v,.65)),.75)*(1+.1*Math.cos(v*62));p.setXYZ(i,v*L,Math.abs(zz)*.45-.16*v*v,zz)}return g})();
 function compound(){const gs=[],pet=new T.CylinderGeometry(.014,.024,1.5,5);pet.rotateZ(-Math.PI/2);pet.translate(.75,0,0);gs.push(pet);const SZ=[.5,.62,.66,.55];
  for(let k=0;k<4;k++)for(const sd of[-1,1]){const s=SZ[k]*rnd(.9,1.1),m=new T.Matrix4().compose(V(.55+k*.26,0,0),new T.Quaternion().setFromEuler(new T.Euler(0,sd*(1.05-k*.12+rnd(-.1,.1)),-.12-k*.04)),V(s,s,s));gs.push(LF.clone().applyMatrix4(m))}
@@ -276,7 +293,7 @@ function addPlant(x,z){
  const sk=new T.Mesh(new T.CylinderGeometry(.03,.03,3.5,6),M(0xc9a45a));sk.position.set(.32,1.75,-.05);sk.castShadow=true;g0.add(sk);
  const sh=new T.Mesh(BG,new T.MeshBasicMaterial({color:0,transparent:true,opacity:.2,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.02;g0.add(sh);
  const leaves=U.map((u,j)=>{const h=new T.Group();h.position.copy(cu.getPoint(u));h.rotation.y=j*2.4+rnd(-.3,.3);
-  const gm=CV[Math.floor(rnd(0,3))],mm=M(0xb9a63c,{side:T.DoubleSide,map:veinTex,roughness:.65}),om=new T.MeshBasicMaterial({map:spotTex[j%3],transparent:true,side:T.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),
+  const gm=CV[Math.floor(rnd(0,3))],mm=M(0xb9a63c,{side:T.DoubleSide,map:veinTex,roughness:.45,metalness:.05}),om=new T.MeshBasicMaterial({map:spotTex[j%3],transparent:true,side:T.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),
   m=new T.Mesh(gm,mm),o=new T.Mesh(gm,om);m.castShadow=true;o.position.y=.006;const k=new T.Group();k.add(m,o);h.add(k);h.userData.s=rnd(.85,1.15)*(1-j*.04);g0.add(h);
   return{h,k,m:{material:mm},o:{material:om},j,late:LATE[j],sp:SP[j]+rnd(-.15,.15),curl:rnd(-.6,.6),ph:rnd(0,6.28),tone:rnd(.88,1.08)}});
  const fruits=[.5,.68,.82].map((u,i)=>{const f=new T.Mesh(FG,M(0x86b447,{roughness:.22,metalness:.1})),p=cu.getPoint(u),c=new T.Mesh(CG,M(0x3c8a3a));c.scale.y=.4;c.position.y=.14;f.add(c);f.castShadow=true;f.position.set(p.x+(i%2?-.32:.36),p.y-.2-i*.03,p.z+.1+i*.05);g0.add(f);return f});
@@ -325,7 +342,7 @@ function fit(){const p=cv.parentNode;if(!p||!R)return;const w=p.clientWidth,h=p.
 function mount(s){s.appendChild(cv);fit()}
 new ResizeObserver(fit).observe(slotAuth);new ResizeObserver(fit).observe(slotDash);
 if(!R){slotAuth.innerHTML='<p style="padding:20px">Peramban tidak mendukung WebGL.</p>'}
-go('auth');requestAnimationFrame(loop);
+requestAnimationFrame(loop);boot();
 </script>
 </body>
 </html>
