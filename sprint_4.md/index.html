@@ -598,7 +598,7 @@ async function analyze(b){if(!img)return toast('Pilih foto daun terlebih dahulu'
  try{const h=await cekWarna(img);document.getElementById('pv').classList.remove('scanning');if(!h){toast('Daun tidak terbaca. Foto lebih dekat dengan latar putih.');return;}const{d,ac}=h;tampil(d,ac);
   b.textContent='Menyimpan hasil scan...';const saved=await api('api/scans.php',{action:'save',plant:'Tanaman',disease:d.h,status:d.bad?'sakit':'sehat',accuracy:ac,image:img.length<7e6?img:''});
   if(!saved||!saved.ok){toast('Hasil deteksi belum tersimpan: '+(saved?.error||'Kesalahan tidak diketahui'));return;}
-  toast('Hasil scan berhasil disimpan.');go('result');
+  await loadHist();toast('Hasil scan berhasil disimpan ke Supabase.');go('result');
  }catch(e){console.error('Scan:',e);toast('Gagal memproses atau menyimpan scan: '+(e.message||'Terjadi kesalahan'));}
  finally{b.disabled=false;b.classList.remove('is-loading');document.getElementById('pv').classList.remove('scanning');b.textContent='Analisis Tanaman';}}
 
