@@ -1,59 +1,121 @@
-/* Tani Scan — lapisan Light Mode "Kabut Sawah". Dark mode tidak diubah. */
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
-:root[data-mode="light"]{
-  --bg:#ecf1ee; --card:#f9fbf9; --soft:#e7eeea; --ink:#1f302b; --mut:#53665e;
-  --line:rgba(31,48,43,.11); --pri:#17735a; --dark:#145443; --warn:#8f5b0b;
-  --glass:rgba(249,251,249,.82); --air:#2f7f9e;
-  --sh1:0 1px 2px rgba(31,70,56,.04),0 6px 20px -8px rgba(31,70,56,.10);
-  --sh2:0 2px 4px rgba(31,70,56,.04),0 24px 48px -20px rgba(31,70,56,.20);
+/* ===== TAMPILAN BENING / GLASS ===== */
+:root{
+  --g-bg:rgba(255,255,255,.22);
+  --g-bg-soft:rgba(255,255,255,.14);
+  --g-bd:rgba(255,255,255,.45);
+  --g-blur:blur(16px) saturate(1.5);
+  --g-sh:0 8px 32px rgba(10,50,30,.18);
 }
-:root[data-mode="light"] body{background:var(--bg);line-height:1.55}
 
-/* permukaan: header, sidebar, footer jadi terang */
-:root[data-mode="light"] header{background:var(--glass);box-shadow:0 1px 0 var(--line);border:0}
-:root[data-mode="light"] .logo{color:var(--dark)}
-:root[data-mode="light"] .tools{color:var(--mut)}
-:root[data-mode="light"] .tools button:not(.btn):hover{background:var(--soft)}
-:root[data-mode="light"] .tools .av,:root[data-mode="light"] aside .me .av{background:var(--dark);color:#f4faf7}
-:root[data-mode="light"] nav.top button{color:var(--mut)}
-:root[data-mode="light"] nav.top button:hover{color:var(--ink)}
-:root[data-mode="light"] nav.top button.on{color:var(--pri);border-color:var(--pri)}
-:root[data-mode="light"] aside.card{background:var(--card);border-color:var(--line)}
-:root[data-mode="light"] aside button{color:var(--mut)}
-:root[data-mode="light"] aside button:hover{background:var(--soft);color:var(--ink)}
-:root[data-mode="light"] aside button.on{background:#dcebe4;color:var(--dark);box-shadow:none}
-:root[data-mode="light"] aside .me{color:var(--ink);border-color:var(--line)}
-:root[data-mode="light"] .formside{background:var(--card)}
-:root[data-mode="light"] .foot{background:none;color:var(--mut)}
-:root[data-mode="light"] .kpi{border-top:1px solid var(--line)}
+/* Latar belakang di balik kaca (supaya efek bening terlihat) */
+:root[data-theme="light"] body,
+body{
+  background:
+    radial-gradient(60% 50% at 12% 10%, rgba(120,220,160,.55), transparent 70%),
+    radial-gradient(50% 45% at 90% 20%, rgba(255,235,150,.45), transparent 70%),
+    radial-gradient(60% 55% at 70% 95%, rgba(60,170,120,.5), transparent 70%),
+    linear-gradient(160deg,#9fd8b4,#d6f0dc 50%,#8ccaa6) !important;
+  background-attachment:fixed !important;
+  /* Ganti dengan foto kebun jika mau:
+     background:url('assets/latar.jpg') center/cover fixed !important; */
+}
 
-/* tipografi & angka */
-.page-h h1{font-size:clamp(23px,2.4vw,29px);line-height:1.2;text-wrap:balance}
-.page-h p,.art p,.blk{line-height:1.65}
-.kpi b,.kpi span,.wx .big,.wx li b,.hi span,.acc,#hp{font-variant-numeric:tabular-nums}
-.kpi b{font-size:32px;color:var(--ink)}
+/* Kartu & panel utama */
+.card,
+:root[data-theme="light"] .card,
+.kpi,.hist,.wx,.art,.pv,.res,.baca,.pad{
+  background:var(--g-bg) !important;
+  border:1px solid var(--g-bd) !important;
+  -webkit-backdrop-filter:var(--g-blur);
+  backdrop-filter:var(--g-blur);
+  box-shadow:var(--g-sh) !important;
+}
 
-/* ruang & elevasi */
-.kpis,.g3{gap:18px;margin-bottom:18px}
-.kpi{padding:20px}
-.hist{padding:22px}
-:root[data-mode="light"] .hi{background:#f3f7f4}
-:root[data-mode="light"] .hi:hover{background:#fdfefd;border-color:rgba(23,115,90,.4)}
-:root[data-mode="light"] input:not([type=checkbox]):not([type=range]){background:#fdfefd}
+/* Header */
+header,
+:root[data-theme="light"] header{
+  background:rgba(15,74,53,.35) !important;
+  -webkit-backdrop-filter:var(--g-blur);
+  backdrop-filter:var(--g-blur);
+  border-bottom:1px solid var(--g-bd);
+  box-shadow:0 4px 24px rgba(8,40,28,.18) !important;
+}
 
-/* indikator proses */
-.proses{position:fixed;left:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:40;
-  display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:99px;
-  background:var(--card);color:var(--ink);border:1px solid var(--line);
-  box-shadow:0 10px 30px -10px rgba(20,60,45,.28);font-size:13px;font-weight:600;
-  opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .25s,transform .25s}
-.proses.tampil{opacity:1;transform:none}
-.proses i{width:9px;height:9px;border-radius:50%;background:var(--warna,#17735a);animation:denyut 1.2s ease-in-out infinite}
-.proses.selesai i{animation:none}
-@keyframes denyut{50%{box-shadow:0 0 0 6px transparent;transform:scale(.8)}0%,100%{box-shadow:0 0 0 0 var(--warna)}}
+/* Sidebar */
+aside.card,
+:root[data-theme="light"] aside.card{
+  background:rgba(15,74,53,.35) !important;
+  border:1px solid var(--g-bd) !important;
+}
+
+/* Halaman login */
+.auth{background:var(--g-bg-soft) !important;border:1px solid var(--g-bd);
+  -webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+.formside,
+:root[data-theme="light"] .formside{background:rgba(255,255,255,.2) !important}
+.tabs{background:rgba(255,255,255,.25) !important}
+.tabs button.on{background:rgba(255,255,255,.55) !important}
+
+/* Elemen kecil di dalam kartu */
+.hi,.blk,.chip,.drop,.item{
+  background:var(--g-bg-soft) !important;
+  border-color:var(--g-bd) !important;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+.drop{border:2px dashed rgba(31,164,99,.8) !important}
+.hi:hover,.chip:hover{background:rgba(255,255,255,.35) !important}
+.blk{border-left:3px solid var(--pri) !important}
+.hgrid>p{background:transparent !important}
+
+/* Input form */
+input[type=text],input[type=password],input[type=tel],input[type=email],
+.pad select,.pad input:not([type=checkbox]){
+  background:rgba(255,255,255,.3) !important;
+  border:1px solid var(--g-bd) !important;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+input::placeholder{color:rgba(18,56,42,.6)}
+input:focus,select:focus{background:rgba(255,255,255,.5) !important}
+
+/* Tombol outline */
+.btn.out{background:rgba(255,255,255,.25) !important;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+
+/* Panel melayang di atas 3D */
+.pill,.ctl,.tod,
+:root[data-theme="light"] .pill,
+:root[data-theme="light"] .ctl,
+:root[data-theme="light"] .tod{
+  background:rgba(255,255,255,.35) !important;
+  border:1px solid var(--g-bd) !important;
+}
+.tod button.on{background:rgba(29,91,65,.85) !important}
+
+/* Popup/dialog & toast */
+dialog{background:rgba(255,255,255,.55) !important;
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  border:1px solid var(--g-bd)}
+dialog::backdrop{background:rgba(8,28,20,.35) !important}
+.toast{background:rgba(20,81,58,.8) !important;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+
+/* Footer */
+:root[data-theme="light"] .foot{background:rgba(20,81,58,.4) !important;
+  -webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+
+/* Navbar bawah di HP */
 @media(max-width:900px){
-  .proses{left:12px;max-width:calc(100% - 96px);bottom:calc(98px + env(safe-area-inset-bottom,0px))}
-  html.sibuk .toast{bottom:calc(154px + env(safe-area-inset-bottom,0px))}
+  aside.card,:root[data-theme="light"] aside.card{background:rgba(15,74,53,.5) !important}
 }
-@media(prefers-reduced-motion:reduce){.proses,.proses i{animation:none;transition:none}}
+
+/* Mode gelap */
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .kpi,
+:root[data-theme="dark"] .hist,
+:root[data-theme="dark"] .pad{
+  background:rgba(20,40,30,.35) !important;
+  border-color:rgba(255,255,255,.15) !important;
+}
+:root[data-theme="dark"] body{
+  background:linear-gradient(160deg,#0b1a13,#12301f 60%,#0b1a13) fixed !important;
+}
