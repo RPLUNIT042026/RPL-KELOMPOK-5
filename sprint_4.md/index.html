@@ -134,7 +134,7 @@ aside .me{display:flex;align-items:center;gap:8px;margin-top:40px;padding-top:14
 <img src="assets/logo.png" alt="Tani Scan" style="display:block; width:180px; margin:0 auto; position:relative; left:-39px;"><h2 id="at">Masuk &amp; Daftar</h2>
   <div class="tabs"><button class="on" id="t1" onclick="tab(1)">Masuk</button><button id="t2" onclick="tab(2)">Daftar</button></div>
   <p class="err" id="msg" role="alert"></p><form id="f1" onsubmit="return login(event)">
-   <label for="e">Email atau Nomor Telepon</label><input id="e" type="text" required placeholder="contoh@petani.id">
+   <label for="e">Email</label><input id="e" type="text" required placeholder="contoh@petani.id">
    <label for="pw">Kata Sandi</label><input id="pw" type="password" required placeholder="Masukkan kata sandi">
    <div class="row"><label style="margin:0;font-weight:500"><input type="checkbox" id="ingat" checked> Ingat Saya</label><a href="#" onclick="lupa();return false">Lupa kata sandi?</a></div>
    <button class="btn">Masuk ke Akun</button>
@@ -218,6 +218,7 @@ aside .me{display:flex;align-items:center;gap:8px;margin-top:40px;padding-top:14
 <g id="leafok"><rect width="100" height="100" fill="#e6f1df"/><path d="M50 95C12 72 14 28 50 5c36 23 38 67 0 90z" fill="url(#gh)"/><path d="M50 95V12M50 38L33 27M50 54L29 43M50 70L35 62M50 38L67 27M50 54L71 43M50 70L65 62" stroke="#d6f5df" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".7"/><path d="M50 8C70 30 70 60 52 90" stroke="#fff" stroke-width="2" fill="none" opacity=".25"/></g>
 </defs></svg>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const P={gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9L7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>',home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',activity:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',leaf:'<path d="M11 20A7 7 0 019.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.500-4.800 10-10 10z"/><path d="M2 21c0-3 1.900-5.600 5-7"/>',camera:'<path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/>',bell:'<path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.700 21a2 2 0 01-3.400 0"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300"/>',check:'<circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/>',right:'<path d="M9 18l6-6-6-6"/>',left:'<path d="M19 12H5M12 19l-7-7 7-7"/>',bookmark:'<path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/>',msg:'<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>',scan:'<path d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2"/><path d="M7 12h10"/>'};
 document.querySelectorAll('i[data-i]').forEach(e=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','i');s.innerHTML=P[e.dataset.i];if(e.getAttribute('style'))s.setAttribute('style',e.getAttribute('style'));e.replaceWith(s)});
@@ -258,7 +259,25 @@ async function apiDemo(u,d){
   list.unshift({plant:d.plant,disease:d.disease,status:d.status,accuracy:d.accuracy,image:foto,t:new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short'})});simpan(key,list.slice(0,100));return{ok:true}}
  return{ok:true,items:ambil(key,[])}
 }
-async function api(u,d){if(DEMO){try{return await apiDemo(u,d)}catch(e){return{ok:false,error:'Penyimpanan browser tidak tersedia atau penuh.'}}}
+/* ===== SUPABASE: isi dua baris ini (jangan pernah pakai secret key) ===== */
+const SUPABASE_URL='https://czjiplaytpueopfxwudd.supabase.co';
+const SUPABASE_KEY='sb_publishable_gne1MOW2gxc36beOdR_rdw_J06S7YBC';
+const sb=SUPABASE_URL&&SUPABASE_KEY&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+const orang=u=>u&&{name:u.user_metadata.name||u.email,email:u.email,phone:u.user_metadata.phone,address:u.user_metadata.address};
+async function apiSupabase(u,d){
+ const gagal=e=>({ok:false,error:e.message});
+ if(u.includes('auth')){
+  if(d.action==='register'){const{error}=await sb.auth.signUp({email:d.email.trim(),password:d.password,options:{data:{name:d.name,phone:d.phone,address:d.address}}});if(error)return gagal(error);await sb.auth.signOut();return{ok:true}}
+  if(d.action==='login'){const{data,error}=await sb.auth.signInWithPassword({email:d.id.trim(),password:d.password});return error?{ok:false,error:'Login gagal: '+error.message}:{ok:true,user:orang(data.user)}}
+  if(d.action==='logout'){await sb.auth.signOut();return{ok:true}}
+  const{data}=await sb.auth.getSession();return{ok:true,user:orang(data.session?.user)||null}
+ }
+ if(d.action==='save'){const{error}=await sb.from('scans').insert({plant:d.plant,disease:d.disease,status:d.status,accuracy:d.accuracy,image:await kecilkan(d.image)});if(error){toast('Gagal menyimpan: '+error.message);return gagal(error)}return{ok:true}}
+ const{data,error}=await sb.from('scans').select('*').order('id',{ascending:false}).limit(100);
+ return error?gagal(error):{ok:true,items:data.map(x=>({...x,t:new Date(x.created_at).toLocaleDateString('id-ID',{day:'numeric',month:'short'})}))}
+}
+async function api(u,d){if(sb){try{return await apiSupabase(u,d)}catch(e){return{ok:false,error:'Tidak bisa terhubung ke Supabase.'}}}
+if(DEMO){try{return await apiDemo(u,d)}catch(e){return{ok:false,error:'Penyimpanan browser tidak tersedia atau penuh.'}}}
  try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),credentials:'same-origin'});return await r.json()}catch(e){return{ok:false,error:'Server tidak merespons. Jalankan Apache dan MySQL di XAMPP, lalu buka lewat http://localhost/tani-scan/'}}}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function err(t){$('msg').textContent=t||''}
@@ -341,7 +360,7 @@ function cari(q){q=q.toLowerCase();const r=DAFTAR().filter(x=>x[0].toLowerCase()
 const HAL={
  article(){const b=INFO[art].replace(/<h2>.*?<\/h2>/,'');isi('article','<button class="btn out" onclick="go(\'dashboard\')">&larr; Kembali</button><article class="card baca" style="margin-top:14px"><img alt="" src="'+$('img-'+art).src+'"><div class="pad"><h1>'+judul[art]+'</h1><p>'+pembuka[art]+'</p><h3>Langkah-langkah</h3>'+b+'</div></article>')},
  async setting(){const t=localStorage.getItem('ts_tema')||'',op=(v,n)=>'<option value="'+v+'"'+(t===v?' selected':'')+'>'+n+'</option>';
-  isi('setting',kotak('Pengaturan','<h3>Akun</h3>'+item("go('profil')",'Profil saya','Lihat dan ubah data diri')+'<h3>Tampilan</h3><select aria-label="Mode tampilan" onchange="tema(this.value)">'+op('light','Mode terang')+op('dark','Mode gelap')+op('','Ikuti perangkat')+'</select><h3>Notifikasi</h3><label><input type="checkbox" '+(localStorage.getItem('ts_notif')!=='0'?'checked':'')+' onchange="localStorage.setItem(\'ts_notif\',this.checked?\'1\':\'0\')"> Tampilkan notifikasi</label><h3>Keamanan</h3><input type="password" id="s1" placeholder="Sandi lama"><input type="password" id="s2" placeholder="Sandi baru"><button class="btn" onclick="gantiSandi()">Ganti sandi</button><h3>Data & bantuan</h3>'+item('ahli()','Kontak penyuluh','Atur nomor WhatsApp')+item('cuaca();go(\'dashboard\')','Lokasi cuaca','Perbarui lokasi')+(DEMO?item('hapusRiwayat()','Hapus riwayat scan','Khusus akun ini'):'')+item("info('bantuan')",'Bantuan','Cara memakai')+item("info('tentang')",'Tentang aplikasi','Tani Scan')+'<button class="btn out" onclick="logout()">Keluar</button>'))},
+  isi('setting',kotak('Pengaturan','<h3>Akun</h3>'+item("go('profil')",'Profil saya','Lihat dan ubah data diri')+'<h3>Tampilan</h3><select aria-label="Mode tampilan" onchange="tema(this.value)">'+op('light','Mode terang')+op('dark','Mode gelap')+op('','Ikuti perangkat')+'</select><h3>Notifikasi</h3><label><input type="checkbox" '+(localStorage.getItem('ts_notif')!=='0'?'checked':'')+' onchange="localStorage.setItem(\'ts_notif\',this.checked?\'1\':\'0\')"> Tampilkan notifikasi</label><h3>Keamanan</h3><input type="password" id="s1" placeholder="Sandi lama"><input type="password" id="s2" placeholder="Sandi baru"><button class="btn" onclick="gantiSandi()">Ganti sandi</button><h3>Data & bantuan</h3>'+item('ahli()','Kontak penyuluh','Atur nomor WhatsApp')+item('cuaca();go(\'dashboard\')','Lokasi cuaca','Perbarui lokasi')+(DEMO||sb?item('hapusRiwayat()','Hapus riwayat scan','Khusus akun ini'):'')+item("info('bantuan')",'Bantuan','Cara memakai')+item("info('tentang')",'Tentang aplikasi','Tani Scan')+'<button class="btn out" onclick="logout()">Keluar</button>'))},
  profil(){const f=(id,l,v)=>'<label>'+l+'</label><input type="text" id="'+id+'" value="'+esc(v||'')+'">';isi('profil',kotak('Profil Saya','<p>Email: <b>'+esc(user.email||'-')+'</b></p>'+f('pn','Nama lengkap',user.name)+f('pt','Telepon',user.phone)+f('pa','Alamat kebun',user.address)+'<button class="btn" onclick="simpanProfil()">Simpan</button>'))},
  async notif(){await loadHist();bel.classList.remove('dot');const on=localStorage.getItem('ts_notif')!=='0';
   isi('notif',kotak('Notifikasi',on?HIST.map((x,i)=>item('buka('+i+')','Hasil scan: '+esc(x.disease),esc(x.t))).join('')+item("artikel('bercak')",'Tips baru untuk Anda',judul.bercak):'<p>Notifikasi dimatikan di Pengaturan.</p>'))},
@@ -349,6 +368,18 @@ const HAL={
  tanaman(){isi('tanaman',kotak('Penyakit Tanaman',[...DIS,KUNING].map(d=>'<h3>'+d.h+'</h3><p>'+d.c+'</p><ul>'+d.s.map(x=>'<li>'+x+'</li>').join('')+'</ul>').join('')))}
 };
 tema();
+
+/* Fitur akun saat memakai Supabase */
+if(sb){
+ simpanProfil=async function(){const n=$('pn').value.trim();if(!n)return toast('Nama wajib diisi');const{data,error}=await sb.auth.updateUser({data:{name:n,phone:$('pt').value,address:$('pa').value}});if(error)return toast(error.message);setUser(orang(data.user));toast('Profil disimpan')};
+ gantiSandi=async function(){if($('s2').value.length<6)return toast('Sandi baru minimal 6 karakter');const a=await sb.auth.signInWithPassword({email:user.email,password:$('s1').value});if(a.error)return toast('Sandi lama salah');const{error}=await sb.auth.updateUser({password:$('s2').value});toast(error?error.message:'Kata sandi diganti')};
+ hapusRiwayat=function(){modal('<h2>Hapus semua riwayat?</h2><p>Data tidak bisa dikembalikan.</p><button class="btn" onclick="hapusSupabase()">Ya, hapus</button> ')};
+ lupa=function(){modal('<h2>Atur ulang kata sandi</h2><p>Masukkan email akun Anda. Kami kirim tautan untuk membuat sandi baru.</p><input type="email" id="l1" placeholder="Email terdaftar"><button class="btn" onclick="kirimReset()">Kirim tautan</button> ')};
+ sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY')setTimeout(()=>modal('<h2>Buat sandi baru</h2><input type="password" id="np" placeholder="Sandi baru (min. 6 karakter)"><button class="btn" onclick="simpanSandiBaru()">Simpan</button> '),400)});
+}
+async function kirimReset(){const e=$('l1').value.trim();if(!e)return toast('Isi email dahulu');const{error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});if(error)return toast(error.message);md.close();toast('Tautan dikirim. Cek email Anda.')}
+async function simpanSandiBaru(){const p=$('np').value;if(p.length<6)return toast('Sandi minimal 6 karakter');const{error}=await sb.auth.updateUser({password:p});if(error)return toast(error.message);md.close();toast('Sandi diganti. Anda sudah masuk.')}
+async function hapusSupabase(){const{error}=await sb.from('scans').delete().gt('id',0);md.close();toast(error?error.message:'Riwayat dihapus')}
 
 /* ===== 3D: kebun tanaman sakit -> sehat ===== */
 const T=THREE,cv=document.createElement('canvas');cv.id='c';
