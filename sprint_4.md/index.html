@@ -398,7 +398,7 @@ const soilM=M(0x4d3524,{map:noiseTex('#d8d8d8',3)}),grassMat=M(0xa09a4a,{map:noi
 const bladeM=M(0xffffff,{roughness:.9}),bDry=new T.Color(0xd2c46a),wh=new T.Color(0xffffff),NB=1000,bl=new T.InstancedMesh(new T.ConeGeometry(.035,.42,4),bladeM,NB),dm=new T.Object3D(),bc=new T.Color();
 for(let i=0,n=0;n<NB&&i<6000;i++){const a=rnd(0,6.28),d=6.1*Math.sqrt(Math.random()),x=Math.cos(a)*d,z=Math.sin(a)*d;if(Math.abs(x)<5.3&&[-2.3,0,2.3].some(rz=>Math.abs(z-rz)<.8))continue;const h=rnd(.6,1.5);dm.position.set(x,.21*h,z);dm.rotation.set(rnd(-.4,.4),rnd(0,6),rnd(-.4,.4));dm.scale.set(1,h,1);dm.updateMatrix();bl.setMatrixAt(n,dm.matrix);bl.setColorAt(n,bc.setHSL(rnd(.22,.3),rnd(.45,.7),rnd(.28,.42)));n++}
 field.add(bl);
-
+/* tekstur */
 const vc=document.createElement('canvas');vc.width=64;vc.height=128;let g=vc.getContext('2d');g.fillStyle='#dcdcdc';g.fillRect(0,0,64,128);g.strokeStyle='#fff';g.lineWidth=2.5;
 g.beginPath();g.moveTo(32,0);g.lineTo(32,128);g.stroke();g.lineWidth=1.2;
 for(let y=10;y<128;y+=13){g.beginPath();g.moveTo(32,y);g.lineTo(5,y-20);g.moveTo(32,y);g.lineTo(59,y-20);g.stroke()}
