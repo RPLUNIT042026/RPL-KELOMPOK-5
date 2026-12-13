@@ -319,12 +319,12 @@ bercak:'<h2>Tips Mencegah Bercak Daun</h2><ol><li>Pakai benih atau bibit yang se
 pupuk:'<h2>Membuat Pupuk Organik Cair</h2><p><b>Bahan:</b> 2 kg sisa sayur dan buah, 200 g gula merah, 10 L air bersih, 100 ml EM4, ember bertutup.</p><ol><li>Cacah halus sisa sayur dan buah.</li><li>Larutkan gula merah dan EM4 dalam air.</li><li>Campur semua di ember, sisakan ruang udara.</li><li>Tutup rapat di tempat teduh; buka sebentar tiap hari untuk membuang gas.</li><li>Fermentasi sekitar 2-3 minggu sampai beraroma asam seperti tape.</li><li>Saring, lalu encerkan sekitar 1:10 dengan air sebelum disiram ke tanah.</li></ol>'};
 function modal(h){let m=$('md');if(!m){m=document.createElement('dialog');m.id='md';document.body.appendChild(m)}m.innerHTML=h+'<button class="btn out" onclick="md.close()">Tutup</button>';if(!m.open)m.showModal()}
 function info(k){modal(INFO[k])}
-
+/* Isi nomor WhatsApp penyuluh di sini, contoh format: '628xxxxxxxxxx' */
 const NOMOR_PENYULUH='';
 function ahli(){const n=NOMOR_PENYULUH||localStorage.getItem('ts_penyuluh')||'';
  modal('<h2>Hubungi Penyuluh</h2>'+(n?'<a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+esc(n)+'?text='+encodeURIComponent('Halo Bapak/Ibu penyuluh, saya ingin konsultasi tentang tanaman saya. Hasil scan: '+rh.textContent)+'">Chat WhatsApp</a><br>':'')+'<input type="tel" id="wa" placeholder="Nomor WA penyuluh, mis. 0812..."><button class="btn" onclick="simpanWa()">Simpan nomor</button><br><a class="btn out" target="_blank" rel="noopener" href="https://www.google.com/maps/search/Balai+Penyuluhan+Pertanian+terdekat">Cari kantor penyuluhan terdekat</a><br>')}
 function simpanWa(){const n=$('wa').value.replace(/\D/g,'').replace(/^0/,'62');if(n.length<10)return toast('Nomor belum lengkap');localStorage.setItem('ts_penyuluh',n);ahli()}
-/* Cuaca sesuai lokasi (Open-Meteo) */
+
 let wxOk=false;
 const kondisi=c=>c==0?'Cerah':c<=3?'Berawan':c<=48?'Berkabut':c<=57?'Gerimis':c<=67?'Hujan':c<=82?'Hujan lokal':'Badai petir';
 function gagal(t){$('wx').innerHTML='<p>'+t+'</p><button class="btn out" onclick="cuaca()">Coba lagi</button>'}
