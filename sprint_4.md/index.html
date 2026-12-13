@@ -324,7 +324,7 @@ const NOMOR_PENYULUH='';
 function ahli(){const n=NOMOR_PENYULUH||localStorage.getItem('ts_penyuluh')||'';
  modal('<h2>Hubungi Penyuluh</h2>'+(n?'<a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+esc(n)+'?text='+encodeURIComponent('Halo Bapak/Ibu penyuluh, saya ingin konsultasi tentang tanaman saya. Hasil scan: '+rh.textContent)+'">Chat WhatsApp</a><br>':'')+'<input type="tel" id="wa" placeholder="Nomor WA penyuluh, mis. 0812..."><button class="btn" onclick="simpanWa()">Simpan nomor</button><br><a class="btn out" target="_blank" rel="noopener" href="https://www.google.com/maps/search/Balai+Penyuluhan+Pertanian+terdekat">Cari kantor penyuluhan terdekat</a><br>')}
 function simpanWa(){const n=$('wa').value.replace(/\D/g,'').replace(/^0/,'62');if(n.length<10)return toast('Nomor belum lengkap');localStorage.setItem('ts_penyuluh',n);ahli()}
-
+/* Cuaca sesuai lokasi (Open-Meteo) */
 let wxOk=false;
 const kondisi=c=>c==0?'Cerah':c<=3?'Berawan':c<=48?'Berkabut':c<=57?'Gerimis':c<=67?'Hujan':c<=82?'Hujan lokal':'Badai petir';
 function gagal(t){$('wx').innerHTML='<p>'+t+'</p><button class="btn out" onclick="cuaca()">Coba lagi</button>'}
@@ -335,7 +335,7 @@ function cuaca(){if(!navigator.geolocation)return gagal('Browser tidak mendukung
   const d=w.daily;$('wx').innerHTML='<div class="big"><i>⛅</i><div>'+Math.round(w.current.temperature_2m)+'°C<small>'+esc(kota)+', '+kondisi(w.current.weather_code)+'</small></div></div><ul style="margin-top:10px">'+[1,2,3].map(i=>'<li><span>'+new Date(d.time[i]+'T12:00').toLocaleDateString('id-ID',{weekday:'long'})+'</span><b>'+Math.round(d.temperature_2m_max[i])+'° / '+Math.round(d.temperature_2m_min[i])+'° '+kondisi(d.weather_code[i])+'</b></li>').join('')+'</ul>';wxOk=true
  }catch(e){gagal('Cuaca gagal dimuat. Periksa internet.')}},()=>gagal('Izinkan akses lokasi untuk melihat cuaca.'),{timeout:10000})}
 
-/* ===== Halaman tambahan ===== */
+
 const judul={bercak:'Tips Mencegah Bercak Daun',pupuk:'Membuat Pupuk Organik Cair'};
 const pembuka={bercak:'Bercak daun mudah menyebar di kebun yang lembap dan rapat. Pencegahan sejak awal lebih ringan daripada mengobati tanaman yang sudah parah.',pupuk:'Sisa sayur dan buah dari dapur bisa diolah menjadi pupuk cair sederhana. Cara ini menghemat biaya sekaligus mengurangi sampah.'};
 let art='bercak';
