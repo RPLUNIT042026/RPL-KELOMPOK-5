@@ -369,7 +369,7 @@ const HAL={
 };
 tema();
 
-
+/* Fitur akun saat memakai Supabase */
 if(sb){
  simpanProfil=async function(){const n=$('pn').value.trim();if(!n)return toast('Nama wajib diisi');const{data,error}=await sb.auth.updateUser({data:{name:n,phone:$('pt').value,address:$('pa').value}});if(error)return toast(error.message);setUser(orang(data.user));toast('Profil disimpan')};
  gantiSandi=async function(){if($('s2').value.length<6)return toast('Sandi baru minimal 6 karakter');const a=await sb.auth.signInWithPassword({email:user.email,password:$('s1').value});if(a.error)return toast('Sandi lama salah');const{error}=await sb.auth.updateUser({password:$('s2').value});toast(error?error.message:'Kata sandi diganti')};
@@ -381,7 +381,7 @@ async function kirimReset(){const e=$('l1').value.trim();if(!e)return toast('Isi
 async function simpanSandiBaru(){const p=$('np').value;if(p.length<6)return toast('Sandi minimal 6 karakter');const{error}=await sb.auth.updateUser({password:p});if(error)return toast(error.message);md.close();toast('Sandi diganti. Anda sudah masuk.')}
 async function hapusSupabase(){const{error}=await sb.from('scans').delete().gt('id',0);md.close();toast(error?error.message:'Riwayat dihapus')}
 
-/* ===== 3D: kebun tanaman sakit -> sehat ===== */
+
 const T=THREE,cv=document.createElement('canvas');cv.id='c';
 let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap}catch(e){R=null}
 const S=new T.Scene(),C=new T.PerspectiveCamera(36,1,.1,60);
