@@ -198,7 +198,7 @@ aside .me{display:flex;align-items:center;gap:8px;margin-top:40px;padding-top:14
     <div class="tips"><div><i data-i="check"></i>Fokus kamera tajam pada daun</div><div><i data-i="check"></i>Pencahayaan alami yang cukup</div><div><i data-i="check"></i>Jarak pengambilan 15 - 30 cm</div><div><i data-i="check"></i>Latar belakang tidak terlalu ramai</div></div></div>
   </div>
  </section>
- 
+ <!-- RESULT -->
  <section id="p-result" class="hide">
   <div class="page-h"><div style="display:flex;gap:10px;align-items:center"><button class="btn out" style="padding:9px" onclick="go('scan')" aria-label="Kembali"><i data-i="left"></i></button><h1>Halaman Hasil Deteksi &amp; Solusi</h1></div></div>
   <div class="card res">
@@ -237,7 +237,7 @@ dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()
 dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){const r=new FileReader();r.onload=x=>show(x.target.result);r.readAsDataURL(f)}};
 dz.onkeydown=e=>{if(e.key=='Enter')fi.click()};
 const $=i=>document.getElementById(i);let user=null;
-/* ===== MODE DEMO GitHub Pages: data disimpan di localStorage browser (tanpa PHP/MySQL) ===== */
+
 const DEMO=location.hostname.endsWith('github.io')||location.protocol==='file:';
 const ambil=(k,def)=>{try{return JSON.parse(localStorage.getItem(k))??def}catch(e){return def}};
 const simpan=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
