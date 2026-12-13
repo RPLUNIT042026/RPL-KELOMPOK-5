@@ -237,7 +237,7 @@ dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()
 dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){const r=new FileReader();r.onload=x=>show(x.target.result);r.readAsDataURL(f)}};
 dz.onkeydown=e=>{if(e.key=='Enter')fi.click()};
 const $=i=>document.getElementById(i);let user=null;
-
+/* ===== MODE DEMO GitHub Pages: data disimpan di localStorage browser (tanpa PHP/MySQL) ===== */
 const DEMO=location.hostname.endsWith('github.io')||location.protocol==='file:';
 const ambil=(k,def)=>{try{return JSON.parse(localStorage.getItem(k))??def}catch(e){return def}};
 const simpan=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
@@ -259,7 +259,7 @@ async function apiDemo(u,d){
   list.unshift({plant:d.plant,disease:d.disease,status:d.status,accuracy:d.accuracy,image:foto,t:new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short'})});simpan(key,list.slice(0,100));return{ok:true}}
  return{ok:true,items:ambil(key,[])}
 }
-/* ===== SUPABASE: isi dua baris ini (jangan pernah pakai secret key) ===== */
+
 const SUPABASE_URL='https://czjiplaytpueopfxwudd.supabase.co';
 const SUPABASE_KEY='sb_publishable_gne1MOW2gxc36beOdR_rdw_J06S7YBC';
 const sb=SUPABASE_URL&&SUPABASE_KEY&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
