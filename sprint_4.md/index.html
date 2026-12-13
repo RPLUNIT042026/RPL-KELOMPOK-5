@@ -237,7 +237,7 @@ dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()
 dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){const r=new FileReader();r.onload=x=>show(x.target.result);r.readAsDataURL(f)}};
 dz.onkeydown=e=>{if(e.key=='Enter')fi.click()};
 const $=i=>document.getElementById(i);let user=null;
-/* ===== MODE DEMO GitHub Pages: data disimpan di localStorage browser (tanpa PHP/MySQL) ===== */
+/* ===== MODE DEMO GitHub Pages: DATA DISIMPAN DI LOCALSTORAGE BROWSER (TANPA PHP/MySQL) ===== */
 const DEMO=location.hostname.endsWith('github.io')||location.protocol==='file:';
 const ambil=(k,def)=>{try{return JSON.parse(localStorage.getItem(k))??def}catch(e){return def}};
 const simpan=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
@@ -259,7 +259,7 @@ async function apiDemo(u,d){
   list.unshift({plant:d.plant,disease:d.disease,status:d.status,accuracy:d.accuracy,image:foto,t:new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short'})});simpan(key,list.slice(0,100));return{ok:true}}
  return{ok:true,items:ambil(key,[])}
 }
-/* ===== SUPABASE: isi dua baris ini (jangan pernah pakai secret key) ===== */
+/* ===== SUPABASE: ISI DUA BARIS INI (JANGAN PERNAH PAKAI SECRET KEY) ===== */
 const SUPABASE_URL='https://czjiplaytpueopfxwudd.supabase.co';
 const SUPABASE_KEY='sb_publishable_gne1MOW2gxc36beOdR_rdw_J06S7YBC';
 const sb=SUPABASE_URL&&SUPABASE_KEY&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
@@ -295,7 +295,7 @@ const DIS=[{h:'Bercak Daun / Leaf Spot',t:'Penyakit jamur',bad:1,c:'Infeksi jamu
 {h:'Tanaman Sehat',t:'Kondisi optimal',bad:0,c:'Tidak ditemukan tanda penyakit pada daun.',s:['Lanjutkan penyiraman teratur.','Pantau daun setiap minggu.','Beri pupuk organik secara berkala.']}];
 function tampil(d,ac){rt.textContent=d.t;rh.textContent=d.h;rac.textContent=ac+'%';rc.textContent=d.c;rs.innerHTML=d.s.map(x=>'<li>'+x+'</li>').join('')}
 const KUNING={h:'Daun Menguning',t:'Kemungkinan kurang hara',bad:1,c:'Bisa karena kekurangan nitrogen, air berlebih, atau akar terganggu.',s:['Periksa drainase dan kelembapan tanah.','Beri pupuk organik cair yang sudah diencerkan.','Pantau daun baru selama 1-2 minggu.']};
-/* Perkiraan sederhana dari warna piksel, BUKAN model AI */
+/* PERKIRAAN SEDERHANA DARI WARNA PIKSEL, BUKAN MODEL AI */
 function cekWarna(src){return new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=120;const q=c.getContext('2d');q.drawImage(im,0,0,120,120);const p=q.getImageData(0,0,120,120).data;let g=0,y=0,br=0;
  for(let i=0;i<p.length;i+=4){const r=p[i]/255,gr=p[i+1]/255,b=p[i+2]/255,v=Math.max(r,gr,b),d=v-Math.min(r,gr,b);if(p[i+3]<128||v<.12||d/(v||1)<.22)continue;
   let h=60*(v==r?(gr-b)/d:v==gr?(b-r)/d+2:(r-gr)/d+4);if(h<0)h+=360;
@@ -311,7 +311,7 @@ function buka(i){const x=HIST[i],d=[...DIS,KUNING].find(d=>d.h===x.disease)||DIS
 async function loadHist(){const j=await api('api/scans.php',{action:'list'});HIST=j.ok&&j.items||[];
  const kartu=(x,i)=>'<button class="hi" onclick="buka('+i+')">'+(x.image?'<img class="lf" src="'+esc(x.image)+'" alt="">':'<svg class="lf" viewBox="0 0 100 100"><use href="#'+(x.status=='sehat'?'leafok':'leaf')+'"/></svg>')+'<div style="flex:1"><b>'+esc(x.plant)+' ('+esc(x.t)+')</b><span class="'+(x.status=='sehat'?'ok':'bad')+'">'+esc(x.disease)+', '+esc(x.accuracy)+'%</span></div></button>';
  const kosong='<p>Belum ada pemindaian. Klik Mulai Scan.</p>';$('hl').innerHTML=HIST.slice(0,6).map(kartu).join('')||kosong;$('al').innerHTML=HIST.map(kartu).join('')||kosong}
-/* Jendela informasi */
+/* JENDELA INFORMASI */
 const INFO={tentang:'<h2>Tentang Kami</h2><p>Tani Scan adalah proyek aplikasi untuk membantu petani mengenali gejala penyakit daun lewat foto. Deteksi saat ini berupa perkiraan dari warna daun, belum memakai model AI.</p>',
 bantuan:'<h2>Bantuan</h2><ol><li>Klik Mulai Scan, lalu pilih foto daun.</li><li>Klik Analisis Tanaman.</li><li>Lihat riwayat di menu Aktivitas.</li><li>Untuk cuaca, izinkan akses lokasi di browser.</li></ol><button class="btn" onclick="ahli()">Hubungi Penyuluh</button>',
 saran:'<h2>Saran Tani</h2><ul><li>Periksa daun minimal seminggu sekali.</li><li>Siram pagi hari di pangkal tanaman.</li><li>Cek prakiraan hujan sebelum menyemprot atau memupuk.</li><li>Bersihkan gulma dan daun sakit.</li></ul>',
@@ -319,12 +319,12 @@ bercak:'<h2>Tips Mencegah Bercak Daun</h2><ol><li>Pakai benih atau bibit yang se
 pupuk:'<h2>Membuat Pupuk Organik Cair</h2><p><b>Bahan:</b> 2 kg sisa sayur dan buah, 200 g gula merah, 10 L air bersih, 100 ml EM4, ember bertutup.</p><ol><li>Cacah halus sisa sayur dan buah.</li><li>Larutkan gula merah dan EM4 dalam air.</li><li>Campur semua di ember, sisakan ruang udara.</li><li>Tutup rapat di tempat teduh; buka sebentar tiap hari untuk membuang gas.</li><li>Fermentasi sekitar 2-3 minggu sampai beraroma asam seperti tape.</li><li>Saring, lalu encerkan sekitar 1:10 dengan air sebelum disiram ke tanah.</li></ol>'};
 function modal(h){let m=$('md');if(!m){m=document.createElement('dialog');m.id='md';document.body.appendChild(m)}m.innerHTML=h+'<button class="btn out" onclick="md.close()">Tutup</button>';if(!m.open)m.showModal()}
 function info(k){modal(INFO[k])}
-/* Isi nomor WhatsApp penyuluh di sini, contoh format: '628xxxxxxxxxx' */
+/* ISI NOMOR WHATSAPP PENYULUH DI SINI, CONTOH FORMAT: '628xxxxxxxxxx' */
 const NOMOR_PENYULUH='';
 function ahli(){const n=NOMOR_PENYULUH||localStorage.getItem('ts_penyuluh')||'';
  modal('<h2>Hubungi Penyuluh</h2>'+(n?'<a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+esc(n)+'?text='+encodeURIComponent('Halo Bapak/Ibu penyuluh, saya ingin konsultasi tentang tanaman saya. Hasil scan: '+rh.textContent)+'">Chat WhatsApp</a><br>':'')+'<input type="tel" id="wa" placeholder="Nomor WA penyuluh, mis. 0812..."><button class="btn" onclick="simpanWa()">Simpan nomor</button><br><a class="btn out" target="_blank" rel="noopener" href="https://www.google.com/maps/search/Balai+Penyuluhan+Pertanian+terdekat">Cari kantor penyuluhan terdekat</a><br>')}
 function simpanWa(){const n=$('wa').value.replace(/\D/g,'').replace(/^0/,'62');if(n.length<10)return toast('Nomor belum lengkap');localStorage.setItem('ts_penyuluh',n);ahli()}
-/* Cuaca sesuai lokasi (Open-Meteo) */
+/* CUACA SESUAI LOKASI (Open-Meteo) */
 let wxOk=false;
 const kondisi=c=>c==0?'Cerah':c<=3?'Berawan':c<=48?'Berkabut':c<=57?'Gerimis':c<=67?'Hujan':c<=82?'Hujan lokal':'Badai petir';
 function gagal(t){$('wx').innerHTML='<p>'+t+'</p><button class="btn out" onclick="cuaca()">Coba lagi</button>'}
@@ -335,7 +335,7 @@ function cuaca(){if(!navigator.geolocation)return gagal('Browser tidak mendukung
   const d=w.daily;$('wx').innerHTML='<div class="big"><i>⛅</i><div>'+Math.round(w.current.temperature_2m)+'°C<small>'+esc(kota)+', '+kondisi(w.current.weather_code)+'</small></div></div><ul style="margin-top:10px">'+[1,2,3].map(i=>'<li><span>'+new Date(d.time[i]+'T12:00').toLocaleDateString('id-ID',{weekday:'long'})+'</span><b>'+Math.round(d.temperature_2m_max[i])+'° / '+Math.round(d.temperature_2m_min[i])+'° '+kondisi(d.weather_code[i])+'</b></li>').join('')+'</ul>';wxOk=true
  }catch(e){gagal('Cuaca gagal dimuat. Periksa internet.')}},()=>gagal('Izinkan akses lokasi untuk melihat cuaca.'),{timeout:10000})}
 
-/* ===== Halaman tambahan ===== */
+/* ===== HALAMAN TAMBAHAN ===== */
 const judul={bercak:'Tips Mencegah Bercak Daun',pupuk:'Membuat Pupuk Organik Cair'};
 const pembuka={bercak:'Bercak daun mudah menyebar di kebun yang lembap dan rapat. Pencegahan sejak awal lebih ringan daripada mengobati tanaman yang sudah parah.',pupuk:'Sisa sayur dan buah dari dapur bisa diolah menjadi pupuk cair sederhana. Cara ini menghemat biaya sekaligus mengurangi sampah.'};
 let art='bercak';
@@ -369,7 +369,7 @@ const HAL={
 };
 tema();
 
-/* Fitur akun saat memakai Supabase */
+/* FITUR AKUN SAAT MEMAKAI SUPABASE */
 if(sb){
  simpanProfil=async function(){const n=$('pn').value.trim();if(!n)return toast('Nama wajib diisi');const{data,error}=await sb.auth.updateUser({data:{name:n,phone:$('pt').value,address:$('pa').value}});if(error)return toast(error.message);setUser(orang(data.user));toast('Profil disimpan')};
  gantiSandi=async function(){if($('s2').value.length<6)return toast('Sandi baru minimal 6 karakter');const a=await sb.auth.signInWithPassword({email:user.email,password:$('s1').value});if(a.error)return toast('Sandi lama salah');const{error}=await sb.auth.updateUser({password:$('s2').value});toast(error?error.message:'Kata sandi diganti')};
@@ -381,7 +381,7 @@ async function kirimReset(){const e=$('l1').value.trim();if(!e)return toast('Isi
 async function simpanSandiBaru(){const p=$('np').value;if(p.length<6)return toast('Sandi minimal 6 karakter');const{error}=await sb.auth.updateUser({password:p});if(error)return toast(error.message);md.close();toast('Sandi diganti. Anda sudah masuk.')}
 async function hapusSupabase(){const{error}=await sb.from('scans').delete().gt('id',0);md.close();toast(error?error.message:'Riwayat dihapus')}
 
-/* ===== 3D: kebun tanaman sakit -> sehat ===== */
+/* ===== 3D: KEBUN TANAMAN SAKIT -> SEHAT ===== */
 const T=THREE,cv=document.createElement('canvas');cv.id='c';
 let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap}catch(e){R=null}
 const S=new T.Scene(),C=new T.PerspectiveCamera(36,1,.1,60);
@@ -398,7 +398,7 @@ const soilM=M(0x4d3524,{map:noiseTex('#d8d8d8',3)}),grassMat=M(0xa09a4a,{map:noi
 const bladeM=M(0xffffff,{roughness:.9}),bDry=new T.Color(0xd2c46a),wh=new T.Color(0xffffff),NB=1000,bl=new T.InstancedMesh(new T.ConeGeometry(.035,.42,4),bladeM,NB),dm=new T.Object3D(),bc=new T.Color();
 for(let i=0,n=0;n<NB&&i<6000;i++){const a=rnd(0,6.28),d=6.1*Math.sqrt(Math.random()),x=Math.cos(a)*d,z=Math.sin(a)*d;if(Math.abs(x)<5.3&&[-2.3,0,2.3].some(rz=>Math.abs(z-rz)<.8))continue;const h=rnd(.6,1.5);dm.position.set(x,.21*h,z);dm.rotation.set(rnd(-.4,.4),rnd(0,6),rnd(-.4,.4));dm.scale.set(1,h,1);dm.updateMatrix();bl.setMatrixAt(n,dm.matrix);bl.setColorAt(n,bc.setHSL(rnd(.22,.3),rnd(.45,.7),rnd(.28,.42)));n++}
 field.add(bl);
-/* tekstur */
+/* TEKSTUR */
 const vc=document.createElement('canvas');vc.width=64;vc.height=128;let g=vc.getContext('2d');g.fillStyle='#dcdcdc';g.fillRect(0,0,64,128);g.strokeStyle='#fff';g.lineWidth=2.5;
 g.beginPath();g.moveTo(32,0);g.lineTo(32,128);g.stroke();g.lineWidth=1.2;
 for(let y=10;y<128;y+=13){g.beginPath();g.moveTo(32,y);g.lineTo(5,y-20);g.moveTo(32,y);g.lineTo(59,y-20);g.stroke()}
