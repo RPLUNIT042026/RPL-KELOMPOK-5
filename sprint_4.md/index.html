@@ -466,6 +466,7 @@ img,svg{max-width:100%}
 <g id="leafok"><rect width="100" height="100" fill="#e6f1df"/><path d="M50 95C12 72 14 28 50 5c36 23 38 67 0 90z" fill="url(#gh)"/><path d="M50 95V12M50 38L33 27M50 54L29 43M50 70L35 62M50 38L67 27M50 54L71 43M50 70L65 62" stroke="#d6f5df" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".7"/><path d="M50 8C70 30 70 60 52 90" stroke="#fff" stroke-width="2" fill="none" opacity=".25"/></g>
 </defs></svg>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const P={gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9L7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>',home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',activity:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',leaf:'<path d="M11 20A7 7 0 019.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.500-4.800 10-10 10z"/><path d="M2 21c0-3 1.900-5.600 5-7"/>',camera:'<path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/>',bell:'<path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.700 21a2 2 0 01-3.400 0"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300"/>',check:'<circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/>',right:'<path d="M9 18l6-6-6-6"/>',left:'<path d="M19 12H5M12 19l-7-7 7-7"/>',bookmark:'<path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/>',msg:'<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>',scan:'<path d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2"/><path d="M7 12h10"/>'};
 document.querySelectorAll('i[data-i]').forEach(e=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','i');s.innerHTML=P[e.dataset.i];if(e.getAttribute('style'))s.setAttribute('style',e.getAttribute('style'));e.replaceWith(s)});
@@ -506,8 +507,69 @@ async function apiDemo(u,d){
   list.unshift({plant:d.plant,disease:d.disease,status:d.status,accuracy:d.accuracy,image:foto,t:new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short'})});simpan(key,list.slice(0,100));return{ok:true}}
  return{ok:true,items:ambil(key,[])}
 }
-async function api(u,d){if(DEMO){try{return await apiDemo(u,d)}catch(e){return{ok:false,error:'Penyimpanan browser tidak tersedia atau penuh.'}}}
- try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),credentials:'same-origin'});return await r.json()}catch(e){return{ok:false,error:'Server tidak merespons. Jalankan Apache dan MySQL di XAMPP, lalu buka lewat http://localhost/tani-scan/'}}}
+/* ===== KONFIGURASI SUPABASE =====
+   Isi URL proyek dan Publishable/anon key dari Project Settings > API.
+   JANGAN gunakan service_role/secret key di file frontend ini.
+*/
+const SUPABASE_URL = 'https://czjiplaytpueopfxwudd.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_gne1MOW2gxc36beOdR_rdw_J06S7YBC';
+const SUPABASE_BUCKET = 'plant-scans';
+const SUPABASE_ENABLED = /^https:\/\//.test(SUPABASE_URL) &&
+  !SUPABASE_URL.includes('YOUR_PROJECT_ID') &&
+  SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_') &&
+  !!window.supabase?.createClient;
+const sb = SUPABASE_ENABLED ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+async function apiSupabase(u,d){
+ try{
+  if(u.includes('auth')){
+   if(d.action==='register'){
+    const {data,error}=await sb.auth.signUp({email:d.email.trim().toLowerCase(),password:d.password,options:{data:{full_name:d.name.trim(),phone:d.phone.trim(),address:d.address||''}}});
+    if(error)throw error;
+    return {ok:true,needsConfirmation:!data.session};
+   }
+   if(d.action==='login'){
+    const identifier=(d.id||'').trim();
+    if(!identifier.includes('@'))return {ok:false,error:'Login Supabase saat ini menggunakan email. Masukkan alamat email, bukan nomor telepon.'};
+    const {data,error}=await sb.auth.signInWithPassword({email:identifier.toLowerCase(),password:d.password});
+    if(error)throw error;
+    const {data:profile}=await sb.from('profiles').select('full_name,phone,address').eq('id',data.user.id).maybeSingle();
+    return {ok:true,user:{id:data.user.id,name:profile?.full_name||data.user.user_metadata?.full_name||identifier.split('@')[0],email:data.user.email,phone:profile?.phone||data.user.user_metadata?.phone||'',address:profile?.address||data.user.user_metadata?.address||''}};
+   }
+   if(d.action==='logout'){const {error}=await sb.auth.signOut();if(error)throw error;return {ok:true};}
+   const {data:{user},error}=await sb.auth.getUser();if(error)throw error;
+   if(!user)return {ok:true,user:null};
+   const {data:profile,error:pe}=await sb.from('profiles').select('full_name,phone,address').eq('id',user.id).maybeSingle();
+   if(pe)throw pe;
+   return {ok:true,user:{id:user.id,name:profile?.full_name||user.user_metadata?.full_name||user.email?.split('@')[0]||'Pengguna',email:user.email,phone:profile?.phone||user.user_metadata?.phone||'',address:profile?.address||user.user_metadata?.address||''}};
+  }
+  const {data:{user},error:ue}=await sb.auth.getUser();if(ue)throw ue;if(!user)return {ok:false,error:'Sesi login berakhir. Silakan masuk kembali.'};
+  if(d.action==='save'){
+   let image_path=null;
+   if(d.image){
+    const blob=await (await fetch(d.image)).blob();
+    image_path=user.id+'/'+crypto.randomUUID()+'.jpg';
+    const {error:up}=await sb.storage.from(SUPABASE_BUCKET).upload(image_path,blob,{contentType:blob.type||'image/jpeg',upsert:false});
+    if(up)throw up;
+   }
+   const {error}=await sb.from('scan_history').insert({user_id:user.id,plant:d.plant,disease:d.disease,status:d.status,accuracy:Number(d.accuracy),image_path});
+   if(error){if(image_path)await sb.storage.from(SUPABASE_BUCKET).remove([image_path]);throw error;}
+   return {ok:true};
+  }
+  const {data:items,error}=await sb.from('scan_history').select('id,plant,disease,status,accuracy,image_path,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(100);
+  if(error)throw error;
+  const mapped=await Promise.all((items||[]).map(async x=>{
+   let image='';if(x.image_path){const {data:link}=await sb.storage.from(SUPABASE_BUCKET).createSignedUrl(x.image_path,3600);image=link?.signedUrl||'';}
+   return {...x,image,t:new Date(x.created_at).toLocaleDateString('id-ID',{day:'numeric',month:'short'})};
+  }));
+  return {ok:true,items:mapped};
+ }catch(e){console.error('Supabase:',e);return {ok:false,error:e.message||'Terjadi kesalahan saat menghubungkan ke Supabase.'};}
+}
+async function api(u,d){
+ if(sb)return apiSupabase(u,d);
+ if(DEMO){try{return await apiDemo(u,d)}catch(e){return{ok:false,error:'Penyimpanan browser tidak tersedia atau penuh.'}}}
+ try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),credentials:'same-origin'});return await r.json()}catch(e){return{ok:false,error:'Server tidak merespons. Jalankan Apache dan MySQL di XAMPP, lalu buka lewat http://localhost/tani-scan/'}}
+}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function err(t){$('msg').textContent=t||''}
 function login(e){e.preventDefault();doLogin();return false}
@@ -515,7 +577,7 @@ async function doLogin(){err();const j=await api('api/auth.php',{action:'login',
 function reg(e){e.preventDefault();doReg();return false}
 async function doReg(){err();if($('rpw').value!==$('rpw2').value)return err('Konfirmasi kata sandi tidak sama.');
  const j=await api('api/auth.php',{action:'register',name:$('rn').value,email:$('rem').value,phone:$('rph').value,address:$('rad').value,password:$('rpw').value});
- if(!j.ok)return err(j.error);f2.reset();tab(1);$('e').value=$('rem').value||'';toast('Akun berhasil dibuat. Silakan masuk.')}
+ if(!j.ok)return err(j.error);f2.reset();tab(1);$('e').value=$('rem').value||'';toast(j.needsConfirmation?'Akun dibuat. Periksa email untuk konfirmasi sebelum masuk.':'Akun berhasil dibuat. Silakan masuk.')}
 function setUser(u){user=u;hn.textContent='Halo, '+u.name.split(' ')[0]+'!';mn.textContent=u.name;const i=u.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();document.querySelectorAll('.av').forEach(a=>a.textContent=i)}
 async function logout(){await api('api/auth.php',{action:'logout'});user=null;go('auth')}
 async function boot(){const j=await api('api/auth.php',{action:'me'});if(j.ok&&j.user){setUser(j.user);go('dashboard')}else go('auth')}
