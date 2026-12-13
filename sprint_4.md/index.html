@@ -295,7 +295,7 @@ const DIS=[{h:'Bercak Daun / Leaf Spot',t:'Penyakit jamur',bad:1,c:'Infeksi jamu
 {h:'Tanaman Sehat',t:'Kondisi optimal',bad:0,c:'Tidak ditemukan tanda penyakit pada daun.',s:['Lanjutkan penyiraman teratur.','Pantau daun setiap minggu.','Beri pupuk organik secara berkala.']}];
 function tampil(d,ac){rt.textContent=d.t;rh.textContent=d.h;rac.textContent=ac+'%';rc.textContent=d.c;rs.innerHTML=d.s.map(x=>'<li>'+x+'</li>').join('')}
 const KUNING={h:'Daun Menguning',t:'Kemungkinan kurang hara',bad:1,c:'Bisa karena kekurangan nitrogen, air berlebih, atau akar terganggu.',s:['Periksa drainase dan kelembapan tanah.','Beri pupuk organik cair yang sudah diencerkan.','Pantau daun baru selama 1-2 minggu.']};
-
+/* Perkiraan sederhana dari warna piksel, BUKAN model AI */
 function cekWarna(src){return new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=120;const q=c.getContext('2d');q.drawImage(im,0,0,120,120);const p=q.getImageData(0,0,120,120).data;let g=0,y=0,br=0;
  for(let i=0;i<p.length;i+=4){const r=p[i]/255,gr=p[i+1]/255,b=p[i+2]/255,v=Math.max(r,gr,b),d=v-Math.min(r,gr,b);if(p[i+3]<128||v<.12||d/(v||1)<.22)continue;
   let h=60*(v==r?(gr-b)/d:v==gr?(b-r)/d+2:(r-gr)/d+4);if(h<0)h+=360;
@@ -311,7 +311,7 @@ function buka(i){const x=HIST[i],d=[...DIS,KUNING].find(d=>d.h===x.disease)||DIS
 async function loadHist(){const j=await api('api/scans.php',{action:'list'});HIST=j.ok&&j.items||[];
  const kartu=(x,i)=>'<button class="hi" onclick="buka('+i+')">'+(x.image?'<img class="lf" src="'+esc(x.image)+'" alt="">':'<svg class="lf" viewBox="0 0 100 100"><use href="#'+(x.status=='sehat'?'leafok':'leaf')+'"/></svg>')+'<div style="flex:1"><b>'+esc(x.plant)+' ('+esc(x.t)+')</b><span class="'+(x.status=='sehat'?'ok':'bad')+'">'+esc(x.disease)+', '+esc(x.accuracy)+'%</span></div></button>';
  const kosong='<p>Belum ada pemindaian. Klik Mulai Scan.</p>';$('hl').innerHTML=HIST.slice(0,6).map(kartu).join('')||kosong;$('al').innerHTML=HIST.map(kartu).join('')||kosong}
-/* Jendela informasi */
+
 const INFO={tentang:'<h2>Tentang Kami</h2><p>Tani Scan adalah proyek aplikasi untuk membantu petani mengenali gejala penyakit daun lewat foto. Deteksi saat ini berupa perkiraan dari warna daun, belum memakai model AI.</p>',
 bantuan:'<h2>Bantuan</h2><ol><li>Klik Mulai Scan, lalu pilih foto daun.</li><li>Klik Analisis Tanaman.</li><li>Lihat riwayat di menu Aktivitas.</li><li>Untuk cuaca, izinkan akses lokasi di browser.</li></ol><button class="btn" onclick="ahli()">Hubungi Penyuluh</button>',
 saran:'<h2>Saran Tani</h2><ul><li>Periksa daun minimal seminggu sekali.</li><li>Siram pagi hari di pangkal tanaman.</li><li>Cek prakiraan hujan sebelum menyemprot atau memupuk.</li><li>Bersihkan gulma dan daun sakit.</li></ul>',
