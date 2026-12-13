@@ -259,7 +259,7 @@ async function apiDemo(u,d){
   list.unshift({plant:d.plant,disease:d.disease,status:d.status,accuracy:d.accuracy,image:foto,t:new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short'})});simpan(key,list.slice(0,100));return{ok:true}}
  return{ok:true,items:ambil(key,[])}
 }
-
+/* ===== SUPABASE: isi dua baris ini (jangan pernah pakai secret key) ===== */
 const SUPABASE_URL='https://czjiplaytpueopfxwudd.supabase.co';
 const SUPABASE_KEY='sb_publishable_gne1MOW2gxc36beOdR_rdw_J06S7YBC';
 const sb=SUPABASE_URL&&SUPABASE_KEY&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
@@ -295,7 +295,7 @@ const DIS=[{h:'Bercak Daun / Leaf Spot',t:'Penyakit jamur',bad:1,c:'Infeksi jamu
 {h:'Tanaman Sehat',t:'Kondisi optimal',bad:0,c:'Tidak ditemukan tanda penyakit pada daun.',s:['Lanjutkan penyiraman teratur.','Pantau daun setiap minggu.','Beri pupuk organik secara berkala.']}];
 function tampil(d,ac){rt.textContent=d.t;rh.textContent=d.h;rac.textContent=ac+'%';rc.textContent=d.c;rs.innerHTML=d.s.map(x=>'<li>'+x+'</li>').join('')}
 const KUNING={h:'Daun Menguning',t:'Kemungkinan kurang hara',bad:1,c:'Bisa karena kekurangan nitrogen, air berlebih, atau akar terganggu.',s:['Periksa drainase dan kelembapan tanah.','Beri pupuk organik cair yang sudah diencerkan.','Pantau daun baru selama 1-2 minggu.']};
-/* Perkiraan sederhana dari warna piksel, BUKAN model AI */
+
 function cekWarna(src){return new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=120;const q=c.getContext('2d');q.drawImage(im,0,0,120,120);const p=q.getImageData(0,0,120,120).data;let g=0,y=0,br=0;
  for(let i=0;i<p.length;i+=4){const r=p[i]/255,gr=p[i+1]/255,b=p[i+2]/255,v=Math.max(r,gr,b),d=v-Math.min(r,gr,b);if(p[i+3]<128||v<.12||d/(v||1)<.22)continue;
   let h=60*(v==r?(gr-b)/d:v==gr?(b-r)/d+2:(r-gr)/d+4);if(h<0)h+=360;
