@@ -876,7 +876,7 @@ const _ap=apply;apply=function(p,t){_ap(p,t);bfs.forEach(b=>b.visible=false);
 const TOD={pagi:[0xffd9a0,.95,[-6,5,6],.6,'pagi'],siang:[0xfff0cc,1.2,[4,9,5],.62,''],senja:[0xff9a55,1,[-7,3.2,3],.5,'senja']};
 window.waktu=k=>{const t=TOD[k];DL.color.setHex(t[0]);DL.intensity=t[1];DL.position.set(...t[2]);hemi.intensity=t[3];t[4]?stage.dataset.t=t[4]:delete stage.dataset.t;document.querySelectorAll('.tod [data-k]').forEach(x=>x.classList.toggle('on',x.dataset.k==k))};
 stage.insertAdjacentHTML('beforeend','<div class="tod" role="group" aria-label="Waktu dan satwa"><button data-k="pagi" onclick="waktu(\'pagi\')">Pagi</button><button data-k="siang" class="on" onclick="waktu(\'siang\')">Siang</button><button data-k="senja" onclick="waktu(\'senja\')">Senja</button><button id="sw" class="on" onclick="satwa()">Satwa</button></div>');
-}
+} ....
 </script>
 </body>
 </html>
