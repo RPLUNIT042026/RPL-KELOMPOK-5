@@ -1,0 +1,59 @@
+/* Tani Scan — lapisan Light Mode "Kabut Sawah". Dark mode tidak diubah. */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root[data-mode="light"]{
+  --bg:#ecf1ee; --card:#f9fbf9; --soft:#e7eeea; --ink:#1f302b; --mut:#53665e;
+  --line:rgba(31,48,43,.11); --pri:#17735a; --dark:#145443; --warn:#8f5b0b;
+  --glass:rgba(249,251,249,.82); --air:#2f7f9e;
+  --sh1:0 1px 2px rgba(31,70,56,.04),0 6px 20px -8px rgba(31,70,56,.10);
+  --sh2:0 2px 4px rgba(31,70,56,.04),0 24px 48px -20px rgba(31,70,56,.20);
+}
+:root[data-mode="light"] body{background:var(--bg);line-height:1.55}
+
+/* permukaan: header, sidebar, footer jadi terang */
+:root[data-mode="light"] header{background:var(--glass);box-shadow:0 1px 0 var(--line);border:0}
+:root[data-mode="light"] .logo{color:var(--dark)}
+:root[data-mode="light"] .tools{color:var(--mut)}
+:root[data-mode="light"] .tools button:not(.btn):hover{background:var(--soft)}
+:root[data-mode="light"] .tools .av,:root[data-mode="light"] aside .me .av{background:var(--dark);color:#f4faf7}
+:root[data-mode="light"] nav.top button{color:var(--mut)}
+:root[data-mode="light"] nav.top button:hover{color:var(--ink)}
+:root[data-mode="light"] nav.top button.on{color:var(--pri);border-color:var(--pri)}
+:root[data-mode="light"] aside.card{background:var(--card);border-color:var(--line)}
+:root[data-mode="light"] aside button{color:var(--mut)}
+:root[data-mode="light"] aside button:hover{background:var(--soft);color:var(--ink)}
+:root[data-mode="light"] aside button.on{background:#dcebe4;color:var(--dark);box-shadow:none}
+:root[data-mode="light"] aside .me{color:var(--ink);border-color:var(--line)}
+:root[data-mode="light"] .formside{background:var(--card)}
+:root[data-mode="light"] .foot{background:none;color:var(--mut)}
+:root[data-mode="light"] .kpi{border-top:1px solid var(--line)}
+
+/* tipografi & angka */
+.page-h h1{font-size:clamp(23px,2.4vw,29px);line-height:1.2;text-wrap:balance}
+.page-h p,.art p,.blk{line-height:1.65}
+.kpi b,.kpi span,.wx .big,.wx li b,.hi span,.acc,#hp{font-variant-numeric:tabular-nums}
+.kpi b{font-size:32px;color:var(--ink)}
+
+/* ruang & elevasi */
+.kpis,.g3{gap:18px;margin-bottom:18px}
+.kpi{padding:20px}
+.hist{padding:22px}
+:root[data-mode="light"] .hi{background:#f3f7f4}
+:root[data-mode="light"] .hi:hover{background:#fdfefd;border-color:rgba(23,115,90,.4)}
+:root[data-mode="light"] input:not([type=checkbox]):not([type=range]){background:#fdfefd}
+
+/* indikator proses */
+.proses{position:fixed;left:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:40;
+  display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:99px;
+  background:var(--card);color:var(--ink);border:1px solid var(--line);
+  box-shadow:0 10px 30px -10px rgba(20,60,45,.28);font-size:13px;font-weight:600;
+  opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .25s,transform .25s}
+.proses.tampil{opacity:1;transform:none}
+.proses i{width:9px;height:9px;border-radius:50%;background:var(--warna,#17735a);animation:denyut 1.2s ease-in-out infinite}
+.proses.selesai i{animation:none}
+@keyframes denyut{50%{box-shadow:0 0 0 6px transparent;transform:scale(.8)}0%,100%{box-shadow:0 0 0 0 var(--warna)}}
+@media(max-width:900px){
+  .proses{left:12px;max-width:calc(100% - 96px);bottom:calc(98px + env(safe-area-inset-bottom,0px))}
+  html.sibuk .toast{bottom:calc(154px + env(safe-area-inset-bottom,0px))}
+}
+@media(prefers-reduced-motion:reduce){.proses,.proses i{animation:none;transition:none}}
