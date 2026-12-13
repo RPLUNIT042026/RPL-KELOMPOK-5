@@ -594,13 +594,18 @@ function cekWarna(src){return new Promise(ok=>{const im=new Image();im.onload=()
  const n=g+y+br;if(n<2160)return ok(null);const B=br/n,Y=y/n,G=g/n;
  const [d,n2]=B>.3?[DIS[1],B]:B>.06?[DIS[0],.5+B]:(Y>.25||G<.75)?[KUNING,.5+Y/2]:[DIS[2],G];
  ok({d,ac:Math.round(60+Math.min(1,n2)*30)})};im.onerror=()=>ok(null);im.src=src})}
-function analyze(b){if(!img)return toast('Pilih foto daun terlebih dahulu');b.disabled=true;b.classList.add('is-loading');document.getElementById('pv').classList.add('scanning');b.textContent='Menganalisis warna daun...';
- setTimeout(async()=>{const h=await cekWarna(img);b.disabled=false;b.classList.remove('is-loading');document.getElementById('pv').classList.remove('scanning');b.textContent='Analisis Tanaman';if(!h)return toast('Daun tidak terbaca. Foto lebih dekat dengan latar putih.');const{d,ac}=h;tampil(d,ac);
- await api('api/scans.php',{action:'save',plant:'Tanaman',disease:d.h,status:d.bad?'sakit':'sehat',accuracy:ac,image:img.length<7e6?img:''});go('result')},600)}
+async function analyze(b){if(!img)return toast('Pilih foto daun terlebih dahulu');b.disabled=true;b.classList.add('is-loading');document.getElementById('pv').classList.add('scanning');b.textContent='Menganalisis warna daun...';
+ try{const h=await cekWarna(img);document.getElementById('pv').classList.remove('scanning');if(!h){toast('Daun tidak terbaca. Foto lebih dekat dengan latar putih.');return;}const{d,ac}=h;tampil(d,ac);
+  b.textContent='Menyimpan hasil scan...';const saved=await api('api/scans.php',{action:'save',plant:'Tanaman',disease:d.h,status:d.bad?'sakit':'sehat',accuracy:ac,image:img.length<7e6?img:''});
+  if(!saved||!saved.ok){toast('Hasil deteksi belum tersimpan: '+(saved?.error||'Kesalahan tidak diketahui'));return;}
+  toast('Hasil scan berhasil disimpan.');go('result');
+ }catch(e){console.error('Scan:',e);toast('Gagal memproses atau menyimpan scan: '+(e.message||'Terjadi kesalahan'));}
+ finally{b.disabled=false;b.classList.remove('is-loading');document.getElementById('pv').classList.remove('scanning');b.textContent='Analisis Tanaman';}}
+
 let HIST=[];
 function buka(i){const x=HIST[i],d=[...DIS,KUNING].find(d=>d.h===x.disease)||DIS[0];tampil(d,x.accuracy);rim.innerHTML=x.image?'<img alt="Hasil scan daun" src="'+esc(x.image)+'">':'<svg viewBox="0 0 100 100"><use href="#'+(d.bad?'leaf':'leafok')+'"/></svg>';go('result')}
 const SKEL=Array(6).fill('<div class="hi sk" aria-hidden="true"><span class="sk-b lf"></span><div style="flex:1"><span class="sk-b sk-t"></span><span class="sk-b sk-s"></span></div></div>').join('');
-async function loadHist(){if(!HIST.length){$('hl').innerHTML=$('al').innerHTML=SKEL}$('hl').setAttribute('aria-busy','true');const j=await api('api/scans.php',{action:'list'});HIST=j.ok&&j.items||[];
+async function loadHist(){if(!HIST.length){$('hl').innerHTML=$('al').innerHTML=SKEL}$('hl').setAttribute('aria-busy','true');const j=await api('api/scans.php',{action:'list'});if(!j||!j.ok){const pesan='Riwayat gagal dimuat: '+(j?.error||'Kesalahan tidak diketahui');$('hl').innerHTML=$('al').innerHTML='<p>'+esc(pesan)+'</p>';$('hl').removeAttribute('aria-busy');console.error(pesan);return;}HIST=j.items||[];
  const kartu=(x,i)=>'<button class="hi" onclick="buka('+i+')">'+(x.image?'<img class="lf" src="'+esc(x.image)+'" alt="">':'<svg class="lf" viewBox="0 0 100 100"><use href="#'+(x.status=='sehat'?'leafok':'leaf')+'"/></svg>')+'<div style="flex:1"><b>'+esc(x.plant)+' ('+esc(x.t)+')</b><span class="'+(x.status=='sehat'?'ok':'bad')+'">'+esc(x.disease)+', '+esc(x.accuracy)+'%</span></div></button>';
  const kosong='<p>Belum ada pemindaian. Klik Mulai Scan.</p>';$('hl').innerHTML=HIST.slice(0,6).map(kartu).join('')||kosong;$('al').innerHTML=HIST.map(kartu).join('')||kosong;$('hl').removeAttribute('aria-busy')}
 /* Jendela informasi */
