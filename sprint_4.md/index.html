@@ -227,7 +227,30 @@ dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()
 dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){const r=new FileReader();r.onload=x=>show(x.target.result);r.readAsDataURL(f)}};
 dz.onkeydown=e=>{if(e.key=='Enter')fi.click()};
 const $=i=>document.getElementById(i);let user=null;
-async function api(u,d){try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),credentials:'same-origin'});return await r.json()}catch(e){return{ok:false,error:'Server tidak merespons. Jalankan Apache dan MySQL di XAMPP, lalu buka lewat http://localhost/tani-scan/'}}}
+/* ===== MODE DEMO GitHub Pages: data disimpan di localStorage browser (tanpa PHP/MySQL) ===== */
+const DEMO=location.hostname.endsWith('github.io')||location.protocol==='file:';
+const ambil=(k,def)=>{try{return JSON.parse(localStorage.getItem(k))??def}catch(e){return def}};
+const simpan=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+async function acak(t){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(h),b=>b.toString(16).padStart(2,'0')).join('')}
+function kecilkan(src){return new Promise(ok=>{if(!src)return ok('');const im=new Image();im.onload=()=>{const k=Math.min(1,200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.7))};im.onerror=()=>ok('');im.src=src})}
+async function apiDemo(u,d){
+ const users=ambil('ts_users',[]),aktif=ambil('ts_aktif',null),aman=x=>x&&{name:x.name,email:x.email};
+ if(u.includes('auth')){
+  if(d.action==='register'){const email=d.email.trim().toLowerCase(),phone=d.phone.trim();
+   if(users.some(x=>x.email===email||x.phone===phone))return{ok:false,error:'Email atau nomor telepon sudah terdaftar.'};
+   users.push({name:d.name.trim(),email,phone,address:d.address,password:await acak(d.password)});simpan('ts_users',users);return{ok:true}}
+  if(d.action==='login'){const id=d.id.trim().toLowerCase(),h=await acak(d.password),x=users.find(x=>(x.email===id||x.phone===id)&&x.password===h);
+   if(!x)return{ok:false,error:'Email/nomor telepon atau kata sandi salah.'};simpan('ts_aktif',x.email);return{ok:true,user:aman(x)}}
+  if(d.action==='logout'){localStorage.removeItem('ts_aktif');return{ok:true}}
+  return{ok:true,user:aman(users.find(x=>x.email===aktif))||null}
+ }
+ const key='ts_scans_'+aktif;
+ if(d.action==='save'){const foto=await kecilkan(d.image),list=ambil(key,[]);
+  list.unshift({plant:d.plant,disease:d.disease,status:d.status,accuracy:d.accuracy,image:foto,t:new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short'})});simpan(key,list.slice(0,6));return{ok:true}}
+ return{ok:true,items:ambil(key,[])}
+}
+async function api(u,d){if(DEMO){try{return await apiDemo(u,d)}catch(e){return{ok:false,error:'Penyimpanan browser tidak tersedia atau penuh.'}}}
+ try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),credentials:'same-origin'});return await r.json()}catch(e){return{ok:false,error:'Server tidak merespons. Jalankan Apache dan MySQL di XAMPP, lalu buka lewat http://localhost/tani-scan/'}}}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function err(t){$('msg').textContent=t||''}
 function login(e){e.preventDefault();doLogin();return false}
@@ -244,7 +267,7 @@ const DIS=[{h:'Bercak Daun / Leaf Spot',t:'Penyakit jamur',bad:1,c:'Infeksi jamu
 {h:'Tanaman Sehat',t:'Kondisi optimal',bad:0,c:'Tidak ditemukan tanda penyakit pada daun.',s:['Lanjutkan penyiraman teratur.','Pantau daun setiap minggu.','Beri pupuk organik secara berkala.']}];
 function analyze(b){b.disabled=true;b.textContent='Menganalisis daun dengan AI...';const r=Math.random(),d=DIS[r<.45?0:r<.75?1:2],ac=82+Math.floor(Math.random()*15);
  setTimeout(async()=>{b.disabled=false;b.innerHTML='Analisis Tanaman';rt.textContent=d.t;rh.textContent=d.h;rac.textContent=ac+'%';rc.textContent=d.c;rs.innerHTML=d.s.map(x=>'<li>'+x+'</li>').join('');
- api('api/scans.php',{action:'save',plant:'Tomat',disease:d.h,status:d.bad?'sakit':'sehat',accuracy:ac,image:img&&img.length<7e6?img:''});go('result')},1400)}
+ await api('api/scans.php',{action:'save',plant:'Tomat',disease:d.h,status:d.bad?'sakit':'sehat',accuracy:ac,image:img&&img.length<7e6?img:''});go('result')},1400)}
 async function loadHist(){const j=await api('api/scans.php',{action:'list'}),h=$('hl');if(!j.ok||!j.items.length){h.innerHTML='<p style="font-size:13px;color:var(--mut)">Belum ada pemindaian. Klik Mulai Scan.</p>';return}
  h.innerHTML=j.items.map(x=>'<button class="hi" onclick="go(\'result\')">'+(x.image?'<img class="lf" src="'+esc(x.image)+'" alt="">':'<svg class="lf" viewBox="0 0 100 100"><use href="#'+(x.status=='sehat'?'leafok':'leaf')+'"/></svg>')+'<div style="flex:1"><b>'+esc(x.plant)+' ('+x.t+')</b><span class="'+(x.status=='sehat'?'ok':'bad')+'">'+esc(x.disease)+', '+x.accuracy+'%</span></div></button>').join('')}
 
