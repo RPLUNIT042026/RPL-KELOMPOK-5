@@ -840,6 +840,232 @@ aside.card.sb-glass .me .av,
   :root:not([data-theme="light"]) .auth-logo{color:#2bb873}
 }
 
+
+/* ===== Sidebar 2 Mode: Glassy V10 (Penuh <-> Ringkas Pill) ===== */
+.app{
+  grid-template-columns:258px minmax(0,1fr);
+  gap:24px;
+  align-items:start;
+  transition:grid-template-columns .32s cubic-bezier(.22,1,.36,1);
+}
+.app.sb-mini{
+  grid-template-columns:78px minmax(0,1fr);
+}
+
+aside.card.sb-glass{
+  overflow:visible !important;
+  transition:width .32s cubic-bezier(.22,1,.36,1),padding .28s ease,border-radius .32s ease,background .28s ease;
+}
+
+.sb-brand{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.sb-logo-btn{
+  display:grid;
+  place-items:center;
+  padding:0;
+  border-radius:14px;
+  flex:none;
+  cursor:pointer;
+  transition:transform .2s ease;
+}
+.sb-logo-btn:hover{transform:scale(1.06)}
+
+.sb-btxt{
+  min-width:0;
+  overflow:hidden;
+  white-space:nowrap;
+  transition:opacity .2s ease,width .28s ease;
+}
+
+/* Tombol toggle collapse / expand */
+.sb-tog{
+  margin-left:auto;
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  flex:none;
+  color:#0f4a32;
+  background:rgba(255,255,255,.68);
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 4px 12px rgba(15,61,43,.12),inset 0 1px 0 #fff;
+  transition:transform .28s cubic-bezier(.22,1,.36,1),background .2s ease;
+}
+.sb-tog svg.i{width:16px;height:16px;stroke-width:2.5}
+.sb-tog:hover{background:#fff;transform:scale(1.06)}
+:root[data-theme="dark"] .sb-tog{
+  color:#e2f2e9;
+  background:rgba(255,255,255,.14);
+  border-color:rgba(255,255,255,.28);
+  box-shadow:0 4px 12px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.25);
+}
+:root[data-theme="dark"] .sb-tog:hover{background:rgba(255,255,255,.24)}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .sb-tog{
+    color:#e2f2e9;
+    background:rgba(255,255,255,.14);
+    border-color:rgba(255,255,255,.28);
+  }
+}
+
+.sb-lbl{
+  white-space:nowrap;
+  overflow:hidden;
+  transition:opacity .18s ease;
+}
+
+/* Tombol CTA bulat khusus mode ringkas */
+.sb-mini-cta{
+  display:none;
+  width:46px;
+  height:46px;
+  margin:0 auto;
+  border-radius:50%;
+  place-items:center;
+  color:#fff;
+  background:linear-gradient(135deg,#25b86e,#147a48);
+  border:2px solid rgba(159,224,184,.75);
+  box-shadow:0 0 0 4px rgba(31,164,99,.18),0 10px 22px rgba(15,72,46,.28),inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .2s ease,filter .2s ease;
+}
+.sb-mini-cta svg.i{width:20px;height:20px}
+.sb-mini-cta:hover{transform:scale(1.08);filter:brightness(1.06)}
+
+/* ---- MODE RINGKAS (PILL / COLLAPSED) ---- */
+@media(min-width:901px){
+  .app.sb-mini aside.card.sb-glass,
+  :root[data-theme="light"] .app.sb-mini aside.card.sb-glass,
+  :root[data-theme="dark"] .app.sb-mini aside.card.sb-glass{
+    padding:16px 10px;
+    border-radius:999px;
+    align-items:center;
+  }
+  .app.sb-mini .sb-brand{
+    flex-direction:column;
+    justify-content:center;
+    gap:8px;
+    padding:2px 0 12px;
+    width:100%;
+  }
+  .app.sb-mini .sb-btxt{
+    display:none;
+  }
+  .app.sb-mini .sb-tog{
+    margin-left:0;
+    width:26px;
+    height:26px;
+    transform:rotate(180deg);
+  }
+  .app.sb-mini .sb-tog:hover{
+    transform:rotate(180deg) scale(1.1);
+  }
+  .app.sb-mini .sb-nav{
+    width:100%;
+    align-items:center;
+    gap:8px;
+  }
+  .app.sb-mini aside.card.sb-glass .sb-nav button,
+  :root[data-theme="light"] .app.sb-mini aside.card.sb-glass .sb-nav button,
+  :root[data-theme="dark"] .app.sb-mini aside.card.sb-glass .sb-nav button{
+    width:46px;
+    height:46px;
+    padding:0;
+    justify-content:center;
+    border-radius:50%;
+    position:relative;
+    transform:none;
+  }
+  .app.sb-mini .sb-nav button .sb-lbl,
+  .app.sb-mini .me .sb-lbl{
+    display:none;
+  }
+  /* Active pill bulat menonjol ala V10 */
+  :root[data-theme="light"] .app.sb-mini aside.card.sb-glass .sb-nav button.on{
+    background:linear-gradient(135deg,#22b56c,#146c43);
+    color:#fff;
+    border-color:rgba(255,255,255,.92);
+    box-shadow:0 10px 24px rgba(15,72,46,.28),inset 0 1px 0 rgba(255,255,255,.55);
+  }
+  :root[data-theme="light"] .app.sb-mini aside.card.sb-glass .sb-nav button.on svg.i{
+    color:#fff;
+  }
+  :root[data-theme="dark"] .app.sb-mini aside.card.sb-glass .sb-nav button.on{
+    background:#fff;
+    color:#0f3324;
+    border-color:#fff;
+    box-shadow:0 10px 26px rgba(0,0,0,.42),0 0 18px rgba(159,224,184,.35);
+  }
+  @media(prefers-color-scheme:dark){
+    :root:not([data-theme="light"]) .app.sb-mini aside.card.sb-glass .sb-nav button.on{
+      background:#fff;
+      color:#0f3324;
+      border-color:#fff;
+      box-shadow:0 10px 26px rgba(0,0,0,.42),0 0 18px rgba(159,224,184,.35);
+    }
+  }
+  .app.sb-mini .sb-cta{
+    display:none;
+  }
+  .app.sb-mini .sb-mini-cta{
+    display:grid;
+  }
+  .app.sb-mini .sb-foot{
+    width:100%;
+    align-items:center;
+    gap:12px;
+    padding-top:12px;
+  }
+  .app.sb-mini aside.card.sb-glass .me{
+    justify-content:center;
+    padding:10px 0 2px;
+    width:100%;
+    position:relative;
+  }
+  .app.sb-mini aside.card.sb-glass .me .av{
+    width:40px;
+    height:40px;
+    font-size:12.5px;
+    border:2px solid rgba(159,224,184,.72);
+  }
+
+  /* Tooltip melayang saat hover di mode ringkas */
+  .app.sb-mini [data-tip]::after{
+    content:attr(data-tip);
+    position:absolute;
+    left:calc(100% + 14px);
+    top:50%;
+    transform:translateY(-50%) translateX(-4px);
+    padding:6px 12px;
+    border-radius:10px;
+    font-size:12px;
+    font-weight:700;
+    white-space:nowrap;
+    pointer-events:none;
+    opacity:0;
+    z-index:60;
+    background:rgba(15,51,36,.92);
+    color:#fff;
+    border:1px solid rgba(255,255,255,.2);
+    box-shadow:0 8px 20px rgba(0,0,0,.22);
+    transition:opacity .16s ease,transform .16s ease;
+  }
+  .app.sb-mini [data-tip]:hover::after{
+    opacity:1;
+    transform:translateY(-50%) translateX(0);
+  }
+}
+
+@media(max-width:900px){
+  .app,.app.sb-mini{grid-template-columns:minmax(0,1fr)}
+  .sb-tog,.sb-mini-cta,.sb-logo-btn{display:none!important}
+  .sb-lbl{display:inline!important}
+}
+
 </style>
 </head>
 <body>
@@ -881,25 +1107,31 @@ aside.card.sb-glass .me .av,
 
 <!-- APP -->
 <div id="app" class="app hide">
- <aside class="card sb-glass" aria-label="Menu samping">
+ <aside class="card sb-glass" id="sbMain" aria-label="Menu samping">
   <div class="sb-brand">
-   <img class="sb-logo-img" src="assets/icon.png" onerror="this.style.display='none'" alt="" width="38" height="38">
+   <button type="button" class="sb-logo-btn" onclick="toggleSb()" title="Perluas / Ringkas sidebar" aria-label="Tani Scan">
+    <img class="sb-logo-img" src="assets/icon.png" onerror="this.style.display='none'" alt="" width="38" height="38">
+   </button>
    <div class="sb-btxt"><b>Tani Scan</b><small>Siklus Pertanian</small></div>
+   <button type="button" class="sb-tog" id="sbTog" onclick="toggleSb()" aria-label="Ringkas atau perluas sidebar" aria-expanded="true" title="Ringkas sidebar"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
   </div>
   <nav class="sb-nav" aria-label="Navigasi sidebar">
-   <button data-p="dashboard" onclick="go('dashboard')"><i data-i="home"></i>Beranda</button>
-   <button data-p="activity" onclick="go('activity')"><i data-i="activity"></i>Aktivitas</button>
-   <button data-p="scan" onclick="go('scan')"><i data-i="grid"></i>Fitur</button>
-   <button data-p="tanaman" onclick="go('tanaman')"><i data-i="leaf"></i>Tanaman</button>
-   <button data-p="setting" onclick="go('setting')"><i data-i="gear"></i>Pengaturan</button>
+   <button data-p="dashboard" data-tip="Beranda" onclick="go('dashboard')"><i data-i="home"></i><span class="sb-lbl">Beranda</span></button>
+   <button data-p="activity" data-tip="Aktivitas" onclick="go('activity')"><i data-i="activity"></i><span class="sb-lbl">Aktivitas</span></button>
+   <button data-p="scan" data-tip="Fitur" onclick="go('scan')"><i data-i="grid"></i><span class="sb-lbl">Fitur</span></button>
+   <button data-p="tanaman" data-tip="Tanaman" onclick="go('tanaman')"><i data-i="leaf"></i><span class="sb-lbl">Tanaman</span></button>
+   <button data-p="setting" data-tip="Pengaturan" onclick="go('setting')"><i data-i="gear"></i><span class="sb-lbl">Pengaturan</span></button>
   </nav>
   <div class="sb-foot">
+   <button type="button" class="sb-mini-cta" data-tip="Mulai Scan Daun" onclick="go('scan')" aria-label="Mulai Scan Daun">
+    <svg class="i" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+   </button>
    <div class="sb-cta">
     <b>Mulai Scan Daun</b>
     <small>Deteksi gejala awal penyakit tanaman secara cepat.</small>
     <button type="button" class="sb-cta-btn" onclick="go('scan')">Scan Sekarang</button>
    </div>
-   <div class="me" style="cursor:pointer" onclick="go('profil')"><span class="av">PT</span><span id="mn">Pak Tani</span></div>
+   <div class="me" data-tip="Profil" style="cursor:pointer" onclick="go('profil')"><span class="av">PT</span><span id="mn" class="sb-lbl">Pak Tani</span></div>
   </div>
  </aside>
  <div>
@@ -1398,6 +1630,32 @@ const TOD={pagi:[0xffd9a0,.95,[-6,5,6],.6,'pagi'],siang:[0xfff0cc,1.2,[4,9,5],.6
 window.waktu=k=>{const t=TOD[k];DL.color.setHex(t[0]);DL.intensity=t[1];DL.position.set(...t[2]);hemi.intensity=t[3];t[4]?stage.dataset.t=t[4]:delete stage.dataset.t;document.querySelectorAll('.tod [data-k]').forEach(x=>x.classList.toggle('on',x.dataset.k==k))};
 stage.insertAdjacentHTML('beforeend','<div class="tod" role="group" aria-label="Waktu dan satwa"><button data-k="pagi" onclick="waktu(\'pagi\')">Pagi</button><button data-k="siang" class="on" onclick="waktu(\'siang\')">Siang</button><button data-k="senja" onclick="waktu(\'senja\')">Senja</button><button id="sw" class="on" onclick="satwa()">Satwa</button></div>');
 }
+
+/* ===== Toggle Sidebar 2 Mode (Penuh <-> Ringkas Pill) ===== */
+function setSbMini(mini){
+  var app = document.querySelector('.app');
+  if(!app) return;
+  app.classList.toggle('sb-mini', !!mini);
+  var tog = document.getElementById('sbTog');
+  if(tog){
+    tog.setAttribute('aria-expanded', mini ? 'false' : 'true');
+    tog.setAttribute('title', mini ? 'Perluas sidebar' : 'Ringkas sidebar');
+  }
+  try{ localStorage.setItem('ts_sb_mini', mini ? '1' : '0'); }catch(e){}
+}
+function toggleSb(){
+  var app = document.querySelector('.app');
+  if(!app) return;
+  setSbMini(!app.classList.contains('sb-mini'));
+}
+(function(){
+  try{
+    if(localStorage.getItem('ts_sb_mini') === '1' && window.innerWidth > 900){
+      setSbMini(true);
+    }
+  }catch(e){}
+})();
+
 </script>
 </body>
 </html>
