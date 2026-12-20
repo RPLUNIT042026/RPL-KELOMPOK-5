@@ -1066,6 +1066,18 @@ aside.card.sb-glass{
   .sb-lbl{display:inline!important}
 }
 
+
+/* ===== Kamera pemindai ===== */
+.scan-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.scan-btns .btn{padding:14px 22px;border-radius:14px;font-size:15px;cursor:pointer}
+.scan-btns .btn:not(.out){box-shadow:0 10px 24px rgba(29,91,65,.3)}
+
+.cam-box{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3;max-height:60vh;width:100%;display:grid;place-items:center}
+.cam-box video{width:100%;height:100%;object-fit:contain;display:block}
+.cam-msg{color:#fff;font-size:13px;line-height:1.6;padding:20px;text-align:center}
+.cam-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.cam-act .btn{flex:1 1 140px;margin-top:0}
+.drop .btn[onclick*="bukaKamera"]{cursor:pointer}
 </style>
 </head>
 <body>
@@ -1160,9 +1172,9 @@ aside.card.sb-glass{
  <section id="p-tanaman" class="hide"></section>
  <!-- SCAN -->
  <section id="p-scan" class="hide">
-  <div class="page-h"><div><h1>Pindai Penyakit Tanaman</h1><p>Unggah foto daun yang menunjukkan gejala.</p></div></div>
+  <div class="page-h"><div><h1>Pindai Penyakit Tanaman</h1><p>Unggah atau ambil foto daun yang menunjukkan gejala.</p></div></div>
   <div class="scan">
-   <div class="drop" id="dz" tabindex="0" role="button" onclick="fi.click()"><input id="fi" type="file" accept="image/*" class="hide"><i data-i="camera"></i><b>Seret-dan-lepas<br>(drag &amp; drop)</b><span class="btn">Analisis Tanaman</span></div>
+   <div class="drop" id="dz" tabindex="0" role="button" onclick="fi.click()"><input id="fi" type="file" accept="image/*" class="hide"><i data-i="camera"></i><b>Seret-dan-lepas<br>(drag &amp; drop)</b><div class="scan-btns"><button type="button" class="btn" onclick="event.stopPropagation();bukaKamera()" onkeydown="event.stopPropagation()">Scan Kamera</button><button type="button" class="btn" onclick="event.stopPropagation();fi.click()" onkeydown="event.stopPropagation()">Unggah Gambar</button></div></div>
    <div class="card pv"><div class="im" id="pv"><svg viewBox="0 0 100 100" width="220" height="220"><use href="#leaf"/></svg></div>
     <button class="btn" onclick="analyze(this)" id="an"><i data-i="scan"></i>Analisis Tanaman</button>
     <div class="samples"><b>Belum punya foto? Coba contoh:</b><button class="btn out" onclick="contoh(0)">Daun sehat</button><button class="btn out" onclick="contoh(1)">Bercak daun</button><button class="btn out" onclick="contoh(2)">Hawar daun</button></div><b style="font-size:13px">Cara mengambil foto yang baik:</b>
@@ -1184,6 +1196,18 @@ aside.card.sb-glass{
  </div>
 </div>
 </main>
+<dialog id="camdlg" aria-label="Kamera pemindai daun">
+ <h2>Ambil Foto Daun</h2>
+ <div class="cam-box" id="camBox"><video id="camV" autoplay playsinline muted></video><p id="camMsg" class="cam-msg hide" role="alert"></p></div>
+ <p style="font-size:13px;margin-top:10px">Arahkan kamera ke daun (jarak 15 - 30 cm, cahaya cukup), lalu tekan Ambil Foto.</p>
+ <div class="cam-act">
+  <button type="button" class="btn" id="camShot" onclick="jepret()"><i data-i="camera"></i>Ambil Foto</button>
+  <button type="button" class="btn out hide" id="camSw" onclick="gantiKamera()">Ganti Kamera</button>
+  <button type="button" class="btn out hide" id="camNat" onclick="document.getElementById('fc').click()">Kamera Bawaan HP</button>
+  <button type="button" class="btn out" onclick="tutupKamera()">Tutup</button>
+ </div>
+</dialog>
+<input id="fc" type="file" accept="image/*" capture="environment" class="hide">
 <footer class="foot">© 2026 Tani Scan · Deteksi awal penyakit daun untuk petani Indonesia. Hasil bersifat perkiraan, bukan pengganti penyuluh pertanian.</footer>
 <button class="fab hide" id="fab" onclick="chat()" aria-label="Asisten Tani"><i data-i="msg"></i></button>
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -1210,6 +1234,45 @@ fi.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
 dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');
 dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){const r=new FileReader();r.onload=x=>show(x.target.result);r.readAsDataURL(f)}};
 dz.onkeydown=e=>{if(e.key=='Enter')fi.click()};
+/* ===== Scan lewat kamera (getUserMedia) ===== */
+let camStream=null,camFacing='environment',camTok=0;
+const camEl=i=>document.getElementById(i);
+function camStop(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}const v=camEl('camV');if(v)v.srcObject=null}
+function camPesan(t,nat){const m=camEl('camMsg');m.textContent=t||'';m.classList.toggle('hide',!t);camEl('camV').classList.toggle('hide',!!t);camEl('camShot').disabled=!!t;camEl('camNat').classList.toggle('hide',!nat);if(t)camEl('camSw').classList.add('hide')}
+async function camMulai(){
+ const tok=++camTok;camStop();camPesan('');camEl('camNat').classList.add('hide');
+ const md_=navigator.mediaDevices;
+ if(!md_||!md_.getUserMedia){camPesan(window.isSecureContext===false?'Kamera hanya dapat dipakai lewat HTTPS atau http://localhost. Gunakan tombol Kamera Bawaan HP di bawah.':'Browser ini belum mendukung akses kamera langsung. Gunakan tombol Kamera Bawaan HP di bawah.',true);return}
+ try{
+  const st=await md_.getUserMedia({video:{facingMode:{ideal:camFacing},width:{ideal:1280},height:{ideal:960}},audio:false});
+  if(tok!==camTok||!camEl('camdlg').open){st.getTracks().forEach(t=>t.stop());return}
+  camStream=st;const v=camEl('camV');v.srcObject=st;
+  v.onloadedmetadata=()=>{if(v.videoWidth)camEl('camBox').style.aspectRatio=v.videoWidth+'/'+v.videoHeight};
+  try{await v.play()}catch(_){}
+  try{const cams=(await md_.enumerateDevices()).filter(d=>d.kind==='videoinput');camEl('camSw').classList.toggle('hide',cams.length<2)}catch(_){}
+ }catch(e){
+  if(tok!==camTok)return;
+  const n=e&&e.name;
+  const p=(n==='NotAllowedError'||n==='SecurityError')?'Izin kamera ditolak. Aktifkan izin kamera untuk situs ini di pengaturan browser, lalu tekan Buka Kamera lagi.'
+   :(n==='NotFoundError'||n==='OverconstrainedError')?'Kamera tidak ditemukan di perangkat ini. Anda masih bisa mengunggah foto atau memakai kamera bawaan HP.'
+   :(n==='NotReadableError'||n==='AbortError')?'Kamera sedang dipakai aplikasi lain. Tutup aplikasi tersebut lalu coba lagi.'
+   :'Kamera tidak dapat dibuka. Coba lagi atau gunakan Kamera Bawaan HP.';
+  camPesan(p,true);console.error('Kamera:',e);
+ }
+}
+function bukaKamera(){const d=camEl('camdlg');if(!d.open)d.showModal();camMulai()}
+function tutupKamera(){const d=camEl('camdlg');camTok++;camStop();if(d.open)d.close()}
+function gantiKamera(){camFacing=camFacing==='environment'?'user':'environment';camMulai()}
+function jepret(){
+ const v=camEl('camV');if(!camStream||!v.videoWidth)return toast('Kamera belum siap, tunggu sebentar');
+ const M=1280,k=Math.min(1,M/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');
+ c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);
+ c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+ const src=c.toDataURL('image/jpeg',.9);tutupKamera();show(src);toast('Foto diambil. Klik Analisis Tanaman.');
+}
+camEl('camdlg').addEventListener('close',()=>{camTok++;camStop()});
+camEl('fc').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=x=>{tutupKamera();show(x.target.result);toast('Foto diambil. Klik Analisis Tanaman.')};r.readAsDataURL(f);e.target.value=''};
+
 const $=i=>document.getElementById(i);let user=null;
 /* ===== MODE DEMO GitHub Pages: data disimpan di localStorage browser (tanpa PHP/MySQL) ===== */
 const DEMO=location.hostname.endsWith('github.io')||location.protocol==='file:';
@@ -1336,7 +1399,7 @@ async function loadHist(){if(!HIST.length){$('hl').innerHTML=$('al').innerHTML=S
  const kosong='<p>Belum ada pemindaian. Klik Mulai Scan.</p>';$('hl').innerHTML=HIST.slice(0,6).map(kartu).join('')||kosong;$('al').innerHTML=HIST.map(kartu).join('')||kosong;$('hl').removeAttribute('aria-busy')}
 /* Jendela informasi */
 const INFO={tentang:'<h2>Tentang Kami</h2><p>Tani Scan adalah proyek aplikasi untuk membantu petani mengenali gejala penyakit daun lewat foto. Deteksi saat ini berupa perkiraan dari warna daun, belum memakai model AI.</p>',
-bantuan:'<h2>Bantuan</h2><ol><li>Klik Mulai Scan, lalu pilih foto daun.</li><li>Klik Analisis Tanaman.</li><li>Lihat riwayat di menu Aktivitas.</li><li>Untuk cuaca, izinkan akses lokasi di browser.</li></ol><button class="btn" onclick="ahli()">Hubungi Penyuluh</button>',
+bantuan:'<h2>Bantuan</h2><ol><li>Klik Mulai Scan, lalu pilih Scan Kamera atau Unggah Gambar.</li><li>Klik Analisis Tanaman.</li><li>Lihat riwayat di menu Aktivitas.</li><li>Untuk cuaca, izinkan akses lokasi di browser.</li></ol><button class="btn" onclick="ahli()">Hubungi Penyuluh</button>',
 saran:'<h2>Saran Tani</h2><ul><li>Periksa daun minimal seminggu sekali.</li><li>Siram pagi hari di pangkal tanaman.</li><li>Cek prakiraan hujan sebelum menyemprot atau memupuk.</li><li>Bersihkan gulma dan daun sakit.</li></ul>',
 bercak:'<h2>Tips Mencegah Bercak Daun</h2><ol><li>Pakai benih atau bibit yang sehat.</li><li>Atur jarak tanam agar udara mengalir.</li><li>Siram pangkal tanaman, hindari membasahi daun.</li><li>Buang daun terinfeksi dan jangan dibiarkan di lahan.</li><li>Gilir jenis tanaman pada musim berikutnya.</li><li>Jaga drainase dan bersihkan alat kebun.</li></ol>',
 pupuk:'<h2>Membuat Pupuk Organik Cair</h2><p><b>Bahan:</b> 2 kg sisa sayur dan buah, 200 g gula merah, 10 L air bersih, 100 ml EM4, ember bertutup.</p><ol><li>Cacah halus sisa sayur dan buah.</li><li>Larutkan gula merah dan EM4 dalam air.</li><li>Campur semua di ember, sisakan ruang udara.</li><li>Tutup rapat di tempat teduh; buka sebentar tiap hari untuk membuang gas.</li><li>Fermentasi sekitar 2-3 minggu sampai beraroma asam seperti tape.</li><li>Saring, lalu encerkan sekitar 1:10 dengan air sebelum disiram ke tanah.</li></ol>'};
